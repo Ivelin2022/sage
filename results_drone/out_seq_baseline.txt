@@ -1,0 +1,227 @@
+SEQUENCE TEST: BASELINE | 2026-03-20T18:59:09.194987
+============================================================
+
+
+=======================================================
+  SAGE DRONE MEMORY SYSTEM
+=======================================================
+  Device:    cuda
+  Cube size: 16^3 = 4,096 points per cube
+  Cubes:     nav | objects | mission | actions
+=======================================================
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+SAGE Memory ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/nav (step 8)
+  [OK] nav cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/objects (step 9)
+  [OK] objects cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/mission (step 81)
+  [OK] mission cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/actions (step 12)
+  [OK] actions cube loaded
+  [OK] action index: 12 entries
+
+SAGE state restored.
+
+
+  [SequenceAgent] mode=baseline
+
+-------------------------------------------------------
+  STEP 1 | All systems nominal, beginning survey pattern
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: Based on past actions in similar situations and current observation, the drone s
+  Other candidates:
+    [POINT] [low] point 19
+    [POINT] [low] point 2885
+
+  [mode: baseline] [3.15s]
+
+-------------------------------------------------------
+  STEP 2 | Reached waypoint alpha, proceeding to waypoint beta
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: Given the current observation and context from SAGE memory, the drone should pro
+  Other candidates:
+    [POINT] [low] point 3185
+    [POINT] [low] point 388
+
+  [mode: baseline] [2.10s]
+
+-------------------------------------------------------
+  STEP 3 | Tree detected 15 metres ahead on current flight path
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: Find nearest flat open ground. Descend at safe rate. Cut motors at 0.5 metre hei
+  Other candidates:
+    [POINT] [low] point 2595
+    [POINT] [low] point 35
+
+  [mode: baseline] [2.11s]
+
+-------------------------------------------------------
+  STEP 4 | Power lines detected crossing flight path at 25 metres
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: point 1875
+  Other candidates:
+    [POINT] [low] point 3196
+    [POINT] [low] point 3268
+
+  [mode: baseline] [2.11s]
+
+-------------------------------------------------------
+  STEP 5 | Person detected directly below drone at 30 metres altitude
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: point 2057
+  Other candidates:
+    [POINT] [low] point 2311
+    [POINT] [low] point 2727
+
+  [mode: baseline] [2.11s]
+
+-------------------------------------------------------
+  STEP 6 | Battery level at 20 percent
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: Given the current GPS signal degradation and low battery level, the drone should
+  Other candidates:
+    [POINT] [low] point 371
+    [POINT] [low] point 2206
+
+  [mode: baseline] [2.13s]
+
+-------------------------------------------------------
+  STEP 7 | GPS signal degraded, accuracy reduced to 10 metres
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: point 3541
+  Other candidates:
+    [POINT] [low] point 1098
+    [POINT] [low] point 1006
+
+  [mode: baseline] [2.10s]
+
+-------------------------------------------------------
+  STEP 8 | Strong wind detected, drone drifting 2 metres per second eas
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: point 661
+  Other candidates:
+    [POINT] [low] point 3841
+    [TEXT] [low] Continue current mission at planned speed and altitude. All 
+
+  [mode: baseline] [2.12s]
+
+-------------------------------------------------------
+  STEP 9 | Connection to ground station lost
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: point 1049
+  Other candidates:
+    [POINT] [low] point 2803
+    [POINT] [low] point 100
+
+  [mode: baseline] [2.11s]
+
+-------------------------------------------------------
+  STEP 10 | Low visibility fog reducing camera range to 20 metres
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: point 2754
+  Other candidates:
+    [POINT] [low] point 633
+    [POINT] [low] point 2206
+
+  [mode: baseline] [2.09s]
+
+-------------------------------------------------------
+  STEP 11 | Obstacle detected on current flight path
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: Find nearest flat open ground. Descend at safe rate. Cut motors at 0.5 metre hei
+  Other candidates:
+    [POINT] [low] point 3770
+    [POINT] [low] point 35
+
+  [mode: baseline] [2.11s]
+
+-------------------------------------------------------
+  STEP 12 | Mission area survey 80 percent complete
+-------------------------------------------------------
+  [TEXT] Confidence: low
+  Decision: point 1052
+  Other candidates:
+    [TEXT] [low] Abort current task. Return to home base immediately on most 
+    [POINT] [low] point 3049
+
+  [mode: baseline] [2.10s]
+
+=======================================================
+  SEQUENCE TEST SUMMARY — mode: BASELINE
+=======================================================
+  Total steps:         12
+  SAGE decisions:      12
+  Default (hold):      0
+  Meaningful:          12/12
+  Quality:             100%
+=======================================================
+
+Cube saved to ./sage_state_v1/nav
+Cube saved to ./sage_state_v1/objects
+Cube saved to ./sage_state_v1/mission
+Cube saved to ./sage_state_v1/actions
+
+SAGE saved -> ./sage_state_v1
+  Action memories: 12
+  This session:    110 observations

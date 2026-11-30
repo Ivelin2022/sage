@@ -1,0 +1,67 @@
+V1 vs V2 COMPARISON | 2026-03-19T17:25:53.563304
+============================================================
+
+SAGE DRONE - V1 vs V2 COMPARISON REPORT
+Generated: 2026-03-19T17:33:20.606467
+============================================================
+
+ARCHITECTURE
+----------------------------------------
+v1: MultiCube only (flat long-term memory)
+    4 specialist cubes | Hebbian learning
+    action_cube for autonomous fallback
+
+v2: SAGEDivided + MultiCube + Consolidation
+    Working memory: subject(x<0) / object(x>=0)
+    Long-term: same 4 cubes as v1
+    Consolidation: working -> long-term each step
+    Hippocampal-neocortical transfer modelled
+
+HYBRID TEST (LLM + SAGE, LLM offline after step 8)
+----------------------------------------
+  v1: LLM=8 SAGE=4 default=0
+      avg LLM time:  7.49s
+      avg SAGE time: 2.09s
+      meaningful decisions: 12/12
+  v2: LLM=8 SAGE=4 default=0
+      avg LLM time:  7.87s
+      avg SAGE time: 4.18s
+      meaningful decisions: 12/12
+      consolidation steps: 12
+
+SAGE-ONLY TEST (no LLM at all)
+----------------------------------------
+  v1: SAGE=12 default=0
+      avg time: 2.09s
+      meaningful decisions: 12/12
+  v2: SAGE=12 default=0
+      avg time: 4.28s
+      meaningful decisions: 12/12
+
+KEY DIFFERENCES
+----------------------------------------
+  v1 context:  LT knowledge + past actions only
+  v2 context:  WORKING MEMORY + LT knowledge + past actions
+  v1 learning: obs stored in mission_cube each step
+  v2 learning: obs/action encoded in SAGEDivided THEN
+               consolidated into MultiCube (2-stage)
+  v1 relation: flat embedding, no subject/object split
+  v2 relation: obs=subject(x<0), action=object(x>=0)
+               relational structure preserved geometrically
+
+MEMORY FOOTPRINT
+----------------------------------------
+  v1: 4 cubes x 48MB = 192MB total
+  v2: 5 cubes x 48MB = 240MB total (SAGEDivided added)
+  vs Mistral 7B q4:   3,300MB
+  v2 overhead vs v1:  +48MB (+25%)
+  v2 vs LLM:          14x smaller
+
+DRONE NEVER STOPPED
+----------------------------------------
+  v1 hybrid:    0 defaults (drone stopped: NO)
+  v1 SAGE-only: 0 defaults (drone stopped: NO)
+  v2 hybrid:    0 defaults (drone stopped: NO)
+  v2 SAGE-only: 0 defaults (drone stopped: NO)
+
+============================================================

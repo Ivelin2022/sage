@@ -1,0 +1,48 @@
+SEQUENCE COMPARISON | 2026-03-20T18:58:39.830354
+============================================================
+
+SAGE SEQUENCE AWARENESS - TEST COMPARISON
+Generated: 2026-03-20T19:00:27.652145
+============================================================
+
+MECHANISM DESCRIPTIONS
+----------------------------------------
+baseline:   Raw embedding query — no sequence context
+positional: Fixed sinusoidal position added to query
+            query = normalize(embed + 0.3 * sin_pos(step))
+delta:      Direction-of-change added to query
+            query = normalize(embed + 0.3 * (curr - prev))
+combined:   Both positional + delta together
+            query = normalize(embed + 0.2*pos + 0.2*delta)
+
+RESULTS
+----------------------------------------
+Mode         Meaningful   Total  Quality  Defaults
+---------------------------------------------
+  baseline           12/12       100%        0
+  positional         12/12       100%        0  (+0% vs baseline)
+  delta              12/12       100%        0  (+0% vs baseline)
+  combined           12/12       100%        0  (+0% vs baseline)
+
+INTERPRETATION
+----------------------------------------
+Baseline matched or beat all sequence encodings.
+Sequence context did not improve recall quality.
+Possible reasons:
+  - Action memory too sparse (only 12 seeded pairs)
+  - Positional signal disrupts semantic similarity
+  - More flights needed before sequence context helps
+
+NEXT STEPS
+----------------------------------------
+If positional or delta improved quality:
+  -> Integrate into sage_memory_v3.py
+  -> This becomes the foundation for GeoMemFormer
+  -> Sequence-aware SAGE = direct path to SAGE-Transformer
+
+If no improvement:
+  -> More flight data needed first (confidence too low)
+  -> Re-test after 50+ real flights
+  -> The mechanism is correct but memory is too sparse
+
+============================================================

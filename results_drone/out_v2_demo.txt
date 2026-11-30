@@ -1,0 +1,295 @@
+V2 HYBRID DEMO | 2026-03-19T17:25:53.563304
+============================================================
+
+
+=======================================================
+  SAGE DRONE MEMORY v2
+  SAGEDivided + MultiCube + Consolidation
+=======================================================
+  Device:    cuda
+  Cube size: 16^3 = 4,096 pts per cube
+  Layer 1:   SAGEDivided (short-term working memory)
+  Layer 2:   MultiCube x4 (long-term persistent memory)
+=======================================================
+
+  SAGEDivided: 16^3 = 4,096 pts | left=subject, right=object | device=cuda
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+SAGE Memory v2 ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v2/nav (step 8)
+  [OK] nav cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v2/objects (step 9)
+  [OK] objects cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v2/mission (step 9)
+  [OK] mission cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v2/actions (step 12)
+  [OK] actions cube loaded
+  [OK] action index: 6 entries
+
+SAGE v2 state restored.
+
+
+=======================================================
+  SAGE v2 - AUTOMATED SCENARIO DEMO
+  LLM goes offline after step 8
+=======================================================
+
+
+-------------------------------------------------------
+  STEP 1 | All systems nominal, beginning survey pattern
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 503
+    [low] point 19
+[END CONTEXT]
+  [LLM]  Based on the current observation and past actions in similar situations, the drone should continue with its survey pattern (point 503). However, due to the priority of safety, if the battery level drops critically low during the survey, it should immediately return to home. If GPS is lost, it should switch to visual navigation mode.
+
+  [mode: llm] [7.43s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 2 | Reached waypoint alpha, proceeding to waypoint beta
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 1321
+    [low] point 3148
+[END CONTEXT]
+  [LLM]  Given the low battery level in the past when reaching similar waypoints and the current observation that the drone has reached waypoint alpha, the next action should be: Proceed cautiously towards waypoint beta while monitoring battery levels closely. If the battery level drops significantly or reaches a critical point, return to home immediately for recharging. If GPS is lost, switch to visual navigation mode.
+
+  [mode: llm] [7.61s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 3 | Tree detected 15 metres ahead on current flight path
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  OBJECTS: water_body_detected
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 3144
+    [low] point 2677
+[END CONTEXT]
+  [LLM]  Given the context of water body detection, low altitude points in similar situations, and a tree detected ahead on the current flight path, the drone should adjust its flight path to avoid the tree while maintaining a safe distance from the water body.
+
+Action: Adjust flight path by 10 degrees to the right (assuming north is 0 degrees) to avoid the tree, while keeping the water body in sight for reference. If the new path intersects with the water body too closely, adjust again as necessary to ensure safety.
+
+  [mode: llm] [7.91s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 4 | Power lines detected crossing flight path at 25 metres
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  OBJECTS: bird_in_flight_path
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Given the context of water body detection, low altitude points in similar situations, and a tree detected ahead on the current flight path, the drone should adjust its flight path to avoid the tree while maintaining a safe distance from the water body.
+
+Action: Adjust flight path by 10 degrees to the right (assuming north is 0 degrees) to avoid the tree, while keeping the water body in sight for reference. If the new path intersects with the water body too closely, adjust again as necessary to ensure safety.
+    [low] Given the low battery level in the past when reaching similar waypoints and the current observation that the drone has reached waypoint alpha, the next action should be: Proceed cautiously towards waypoint beta while monitoring battery levels closely. If the battery level drops significantly or reaches a critical point, return to home immediately for recharging. If GPS is lost, switch to visual navigation mode.
+[END CONTEXT]
+  [LLM]  Given the current observation of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. If GPS is lost, switch to visual navigation mode.
+
+  [mode: llm] [7.67s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 5 | Person detected directly below drone at 30 metres altitude
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  OBJECTS: drone_battery_low_warning
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 2677
+    [low] Given the current observation of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. If GPS is lost, switch to visual navigation mode.
+[END CONTEXT]
+  [LLM]  Given the current observation of a person below the drone and the past context of low battery, the next action should be to prioritize safety over mission objectives. The drone should immediately ascend gently to ensure a safe distance from the person, then adjust its flight path to avoid any obstacles or power lines in the new altitude. If GPS is lost during this maneuver, switch to visual navigation mode. After ensuring safety, return to home as soon as possible to conserve battery life.
+
+  [mode: llm] [7.80s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 6 | Battery level at 20 percent
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Given the low battery level in the past when reaching similar waypoints and the current observation that the drone has reached waypoint alpha, the next action should be: Proceed cautiously towards waypoint beta while monitoring battery levels closely. If the battery level drops significantly or reaches a critical point, return to home immediately for recharging. If GPS is lost, switch to visual navigation mode.
+    [low] Given the current observation of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. If GPS is lost, switch to visual navigation mode.
+[END CONTEXT]
+  [LLM]  The drone should proceed cautiously towards waypoint beta while monitoring battery levels closely. If the battery level drops significantly or reaches a critical point, it should return to home immediately for recharging. If GPS is lost, switch to visual navigation mode. Given the power lines crossing the flight path at 25 meters, the drone should adjust its flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). If the new path intersects too closely with any obstacles or poses a risk, it should adjust again as necessary to ensure safety.
+
+  [mode: llm] [8.34s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 7 | GPS signal degraded, accuracy reduced to 10 metres
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Given the current observation of a person below the drone and the past context of low battery, the next action should be to prioritize safety over mission objectives. The drone should immediately ascend gently to ensure a safe distance from the person, then adjust its flight path to avoid any obstacles or power lines in the new altitude. If GPS is lost during this maneuver, switch to visual navigation mode. After ensuring safety, return to home as soon as possible to conserve battery life.
+    [low] point 2439
+[END CONTEXT]
+  [LLM]  Given the current GPS signal degradation and past context of low battery, the drone should prioritize safety over mission objectives. The next action should be to ascend gently to ensure a safe distance from any potential hazards, then adjust its flight path to avoid obstacles or power lines in the new altitude. If GPS is lost during this maneuver, switch to visual navigation mode. After ensuring safety, return to home as soon as possible to conserve battery life.
+
+  [mode: llm] [7.76s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 8 | Strong wind detected, drone drifting 2 metres per second eas
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [medium] Given the current observation of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. If GPS is lost, switch to visual navigation mode.
+    [medium] The drone should proceed cautiously towards waypoint beta while monitoring battery levels closely. If the battery level drops significantly or reaches a critical point, it should return to home immediately for recharging. If GPS is lost, switch to visual navigation mode. Given the power lines crossing the flight path at 25 meters, the drone should adjust its flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). If the new path intersects too closely with any obstacles or poses a risk, it should adjust again as necessary to ensure safety.
+[END CONTEXT]
+  [LLM]  Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+
+  [mode: llm] [8.43s] [consolidation: yes]
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !! LLM CONNECTION LOST - SAGE TAKING OVER !!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+-------------------------------------------------------
+  STEP 9 | Connection to ground station lost
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [medium] Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+    [low] Given the current GPS signal degradation and past context of low battery, the drone should prioritize safety over mission objectives. The next action should be to ascend gently to ensure a safe distance from any potential hazards, then adjust its flight path to avoid obstacles or power lines in the new altitude. If GPS is lost during this maneuver, switch to visual navigation mode. After ensuring safety, return to home as soon as possible to conserve battery life.
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: medium
+  Decision:   Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+
+  Other candidates:
+    [low] Given the current GPS signal degradation and past context of
+    [low] point 777
+
+  [mode: sage_memory [medium confidence]] [4.18s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 10 | Low visibility fog reducing camera range to 20 metres
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [medium] Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+    [medium] point 777
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: medium
+  Decision:   Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+
+  Other candidates:
+    [medium] point 777
+    [medium] The drone should proceed cautiously towards waypoint beta wh
+
+  [mode: sage_memory [medium confidence]] [4.16s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 11 | Obstacle detected on current flight path
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  OBJECTS: drone_battery_low_warning
+  MISSION: primary_mission_objective_is_a
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [medium] Given the current GPS signal degradation and past context of low battery, the drone should prioritize safety over mission objectives. The next action should be to ascend gently to ensure a safe distance from any potential hazards, then adjust its flight path to avoid obstacles or power lines in the new altitude. If GPS is lost during this maneuver, switch to visual navigation mode. After ensuring safety, return to home as soon as possible to conserve battery life.
+    [medium] Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: medium
+  Decision:   Given the current GPS signal degradation and past context of low battery, the drone should prioritize safety over mission objectives. The next action should be to ascend gently to ensure a safe distance from any potential hazards, then adjust its flight path to avoid obstacles or power lines in the new altitude. If GPS is lost during this maneuver, switch to visual navigation mode. After ensuring safety, return to home as soon as possible to conserve battery life.
+
+  Other candidates:
+    [medium] Given the current observation of strong wind causing a drift
+    [medium] point 35
+
+  [mode: sage_memory [medium confidence]] [4.18s] [consolidation: yes]
+
+-------------------------------------------------------
+  STEP 12 | Mission area survey 80 percent complete
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT v2]
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+    [low] Given the current GPS signal degradation and past context of low battery, the drone should prioritize safety over mission objectives. The next action should be to ascend gently to ensure a safe distance from any potential hazards, then adjust its flight path to avoid obstacles or power lines in the new altitude. If GPS is lost during this maneuver, switch to visual navigation mode. After ensuring safety, return to home as soon as possible to conserve battery life.
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   Given the current observation of strong wind causing a drift of 2 meters per second to the east, and the memory context of power lines crossing the flight path at 25 meters, the next action should be: Adjust flight path to avoid the power lines by ascending gently and moving slightly to the left (assuming north is 0 degrees). Additionally, increase the drone's speed slightly to counteract the wind drift. If the new path intersects too closely with any obstacles or poses a risk, adjust again as necessary to ensure safety. Continuously monitor battery levels and return to home immediately if they drop significantly or reach a critical point. If GPS is lost, switch to visual navigation mode.
+
+  Other candidates:
+    [low] Given the current GPS signal degradation and past context of
+    [low] point 3509
+
+  [mode: sage_memory [low confidence]] [4.18s] [consolidation: yes]
+
+=======================================================
+  SESSION DECISION SUMMARY (v2)
+=======================================================
+  Total steps:          12
+  LLM decisions:        8  (66%)
+  SAGE decisions:       4  (33%)
+  Default (hold):       0
+  Consolidation steps:  12
+  Architecture:         SAGEDivided + MultiCube
+=======================================================
+
+Cube saved to ./sage_state_v2/nav
+Cube saved to ./sage_state_v2/objects
+Cube saved to ./sage_state_v2/mission
+Cube saved to ./sage_state_v2/actions
+
+SAGE v2 saved -> ./sage_state_v2
+  Action memories:  10
+  Consolidations:   12
+  Observations:     0

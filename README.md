@@ -31,7 +31,7 @@ LLM (local, via Ollama) + SAGE as the memory layer. Each is a short screen recor
 | | |
 |---|---|
 | <img src="web_assets/poster1_assistant.svg" width="380"> | <img src="web_assets/poster2_drone.svg" width="380"> |
-| **Personal memory assistant** — remembers across sessions; answers from memory when the LLM is switched off. | **Drone: graceful degradation** — the connection drops mid-mission; the agent flies on SAGE alone, zero defaults. |
+| **Personal memory assistant** — remembers across sessions; answers from memory when the LLM is switched off. | **Drone: graceful degradation** — the connection drops mid-mission and the agent keeps going on local memory instead of stopping. Any local store does this; the drone paper v3 shows that in the March tests most fallback decisions were not usable. |
 | <img src="web_assets/poster3_continual.svg" width="380"> | |
 | **Continual learning** — teach facts live; LLM alone fails, LLM+SAGE answers, nothing forgotten, no retraining. | |
 
@@ -93,8 +93,9 @@ experiments/     the staged study, forgetting benchmark, and the 3 kill-shots
 demos/           the three LLM + SAGE case-study demos (self-contained)
 results/         JSON + PNG every paper number traces to
 results_substrates/  calibration-rule (EXP2, EXP2b) and EXP-D2 result files
+results_drone/   March 2026 drone run logs + re-analysis script (drone paper v3)
 preregistrations/    pre-registration documents
-papers/          v25 main paper (current), v3 papers, figures, v2 drafts
+papers/          v25 main paper and drone v3 (current), June drafts, figures, v2 drafts
 web_assets/      logo, charts, case-study posters
 findings.md      per-experiment log (the honest record; corrections dated 2026-11-30)
 findings_substrates.md  log for EXP2, EXP2b and EXP-D2
@@ -124,11 +125,16 @@ undesirable (edge / neuromorphic / streaming).
 - **SAGE: A Weight-Free Bounded Associative Memory** (main, v3, kept for history;
   its claim about modern Hopfield capacity is withdrawn in v25) —
   [`papers/SAGE_v3_main.pdf`](papers/SAGE_v3_main.pdf).
-- **Graceful Degradation in Autonomous Agents** (drone) —
-  [`papers/SAGE_v3_drone.pdf`](papers/SAGE_v3_drone.pdf).
+- **Current drone paper (v3, 30 Nov 2026):** Graceful Degradation in Autonomous
+  Agents: A Local-Memory Fallback for LLM-Independent Operation, with a
+  Re-analysis of the Run Logs —
+  [`papers/SAGE_drone_v3.pdf`](papers/SAGE_drone_v3.pdf). The earlier
+  "zero defaults" result depended on a bug that let empty memory slots through;
+  logs and re-analysis are in [`results_drone/`](results_drone/).
+  `papers/SAGE_v3_drone.pdf` is the unpublished June draft it supersedes.
 
-Both are v3 revisions that add the missing baselines and correct the earlier
-overclaims. The earlier published v1 (DOI 10.5281/zenodo.19192937) is superseded.
+The earlier published v1 papers (DOIs 10.5281/zenodo.19192937 and
+10.5281/zenodo.19193273) are superseded.
 
 ## Honest-research note
 

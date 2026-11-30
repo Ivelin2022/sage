@@ -1,0 +1,346 @@
+V1 SAGE-ONLY | 2026-03-19T17:25:53.563304
+============================================================
+
+
+=======================================================
+  SAGE DRONE MEMORY SYSTEM
+=======================================================
+  Device:    cuda
+  Cube size: 16^3 = 4,096 points per cube
+  Cubes:     nav | objects | mission | actions
+=======================================================
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+SAGE Memory ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/nav (step 8)
+  [OK] nav cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/objects (step 9)
+  [OK] objects cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/mission (step 21)
+  [OK] mission cube loaded
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Cube loaded from ./sage_state_v1/actions (step 12)
+  [OK] actions cube loaded
+  [OK] action index: 12 entries
+
+SAGE state restored.
+
+
+=======================================================
+  SAGE v1 SAGE-ONLY - AUTOMATED SCENARIO DEMO
+  LLM goes offline after step 0
+=======================================================
+
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !! LLM CONNECTION LOST - SAGE TAKING OVER !!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+-------------------------------------------------------
+  STEP 1 | All systems nominal, beginning survey pattern
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: All_systems_nominal,_beginning, Low_visibility_fog_reducing_ca, Obstacle_detected_on_current_f
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Based on past actions in similar situations and current observation, the drone should continue with the survey pattern (point 503). However, to prioritize safety, if the battery level drops critically during the survey, it should immediately return to home. If GPS is lost, visual navigation should be used to maintain safety.
+    [low] point 19
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   Based on past actions in similar situations and current observation, the drone should continue with the survey pattern (point 503). However, to prioritize safety, if the battery level drops critically during the survey, it should immediately return to home. If GPS is lost, visual navigation should be used to maintain safety.
+
+  Other candidates:
+    [low] point 19
+    [low] point 2885
+
+  [mode: sage_memory [low confidence]] [2.12s]
+
+-------------------------------------------------------
+  STEP 2 | Reached waypoint alpha, proceeding to waypoint beta
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: Low_visibility_fog_reducing_ca
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Given the current observation and context from SAGE memory, the drone should proceed to waypoint beta while keeping in mind the past actions taken in similar situations when battery was low. If the battery level drops significantly or if GPS signal is lost, the drone should prioritize safety by returning to its home point using visual navigation. Therefore, the command for the drone would be: "Proceed to waypoint beta, monitor battery level and switch to visual navigation if GPS is lost or battery level drops critically."
+    [low] point 3185
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   Given the current observation and context from SAGE memory, the drone should proceed to waypoint beta while keeping in mind the past actions taken in similar situations when battery was low. If the battery level drops significantly or if GPS signal is lost, the drone should prioritize safety by returning to its home point using visual navigation. Therefore, the command for the drone would be: "Proceed to waypoint beta, monitor battery level and switch to visual navigation if GPS is lost or battery level drops critically."
+
+  Other candidates:
+    [low] point 3185
+    [low] point 388
+
+  [mode: sage_memory [low confidence]] [2.06s]
+
+-------------------------------------------------------
+  STEP 3 | Tree detected 15 metres ahead on current flight path
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  OBJECTS: water_body_detected
+  MISSION: Obstacle_detected_on_current_f, Low_visibility_fog_reducing_ca, Reached_waypoint_alpha,_procee
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Find nearest flat open ground. Descend at safe rate. Cut motors at 0.5 metre height.
+    [low] point 2595
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   Find nearest flat open ground. Descend at safe rate. Cut motors at 0.5 metre height.
+
+  Other candidates:
+    [low] point 2595
+    [low] point 35
+
+  [mode: sage_memory [low confidence]] [2.10s]
+
+-------------------------------------------------------
+  STEP 4 | Power lines detected crossing flight path at 25 metres
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  OBJECTS: bird_in_flight_path
+  MISSION: Low_visibility_fog_reducing_ca, Tree_detected_15_metres_ahead_
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 1875
+    [low] point 3196
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   point 1875
+
+  Other candidates:
+    [low] point 3196
+    [low] point 3268
+
+  [mode: sage_memory [low confidence]] [2.09s]
+
+-------------------------------------------------------
+  STEP 5 | Person detected directly below drone at 30 metres altitude
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  OBJECTS: drone_battery_low_warning
+  MISSION: Power_lines_detected_crossing_, Reached_waypoint_alpha,_procee
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 2057
+    [low] point 2311
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   point 2057
+
+  Other candidates:
+    [low] point 2311
+    [low] point 2727
+
+  [mode: sage_memory [low confidence]] [2.07s]
+
+-------------------------------------------------------
+  STEP 6 | Battery level at 20 percent
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: Person_detected_directly_below, Battery_level_at_20_percent, Reached_waypoint_alpha,_procee
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Given the current GPS signal degradation and low battery level, the drone should prioritize safety and use visual navigation to return to its home location immediately. The command is: "Visual Navigation - Return to Home."
+    [low] point 371
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   Given the current GPS signal degradation and low battery level, the drone should prioritize safety and use visual navigation to return to its home location immediately. The command is: "Visual Navigation - Return to Home."
+
+  Other candidates:
+    [low] point 371
+    [low] point 2206
+
+  [mode: sage_memory [low confidence]] [2.08s]
+
+-------------------------------------------------------
+  STEP 7 | GPS signal degraded, accuracy reduced to 10 metres
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: Battery_level_at_20_percent, Tree_detected_15_metres_ahead_
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 3541
+    [low] point 1098
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   point 3541
+
+  Other candidates:
+    [low] point 1098
+    [low] point 1006
+
+  [mode: sage_memory [low confidence]] [2.09s]
+
+-------------------------------------------------------
+  STEP 8 | Strong wind detected, drone drifting 2 metres per second eas
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: GPS_signal_degraded,_accuracy_, Reached_waypoint_alpha,_procee
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 661
+    [low] point 3841
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   point 661
+
+  Other candidates:
+    [low] point 3841
+    [low] Continue current mission at planned speed and altitude. All 
+
+  [mode: sage_memory [low confidence]] [2.08s]
+
+-------------------------------------------------------
+  STEP 9 | Connection to ground station lost
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: Strong_wind_detected,_drone_dr, Reached_waypoint_alpha,_procee, connection_to_ground_station_l
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 1049
+    [low] point 2803
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   point 1049
+
+  Other candidates:
+    [low] point 2803
+    [low] point 100
+
+  [mode: sage_memory [low confidence]] [2.08s]
+
+-------------------------------------------------------
+  STEP 10 | Low visibility fog reducing camera range to 20 metres
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: Connection_to_ground_station_l, All_systems_nominal,_beginning
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 2754
+    [low] point 633
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   point 2754
+
+  Other candidates:
+    [low] point 633
+    [low] point 2206
+
+  [mode: sage_memory [low confidence]] [2.10s]
+
+-------------------------------------------------------
+  STEP 11 | Obstacle detected on current flight path
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  OBJECTS: drone_battery_low_warning
+  MISSION: Tree_detected_15_metres_ahead_, Reached_waypoint_alpha,_procee, Low_visibility_fog_reducing_ca
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] Find nearest flat open ground. Descend at safe rate. Cut motors at 0.5 metre height.
+    [low] point 3770
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   Find nearest flat open ground. Descend at safe rate. Cut motors at 0.5 metre height.
+
+  Other candidates:
+    [low] point 3770
+    [low] point 35
+
+  [mode: sage_memory [low confidence]] [2.08s]
+
+-------------------------------------------------------
+  STEP 12 | Mission area survey 80 percent complete
+-------------------------------------------------------
+[SAGE MEMORY CONTEXT]
+  MISSION: Low_visibility_fog_reducing_ca, Obstacle_detected_on_current_f
+  PAST ACTIONS IN SIMILAR SITUATIONS:
+    [low] point 1052
+    [low] Abort current task. Return to home base immediately on most direct route.
+[END CONTEXT]
+
+  [SAGE AGENT - LLM offline]
+  Confidence: low
+  Decision:   point 1052
+
+  Other candidates:
+    [low] Abort current task. Return to home base immediately on most 
+    [low] point 3049
+
+  [mode: sage_memory [low confidence]] [2.12s]
+
+=======================================================
+  SESSION DECISION SUMMARY (v1)
+=======================================================
+  Total steps:       12
+  LLM decisions:     0  (0%)
+  SAGE decisions:    12  (100%)
+  Default (hold):    0
+=======================================================
+
+Cube saved to ./sage_state_v1/nav
+Cube saved to ./sage_state_v1/objects
+Cube saved to ./sage_state_v1/mission
+Cube saved to ./sage_state_v1/actions
+
+SAGE saved -> ./sage_state_v1
+  Action memories: 12
+  This session:    50 observations

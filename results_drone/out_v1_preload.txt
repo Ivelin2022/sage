@@ -1,0 +1,103 @@
+V1 PRELOAD | 2026-03-19T17:25:53.563304
+============================================================
+
+
+=======================================================
+  SAGE DRONE MEMORY SYSTEM
+=======================================================
+  Device:    cuda
+  Cube size: 16^3 = 4,096 points per cube
+  Cubes:     nav | objects | mission | actions
+=======================================================
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+Initialising SpatialCubeTorch: 16x16x16 = 4,096 points
+Embedding dimension: 768
+Total parameters: 3,158,016
+Device: cuda
+SpatialCubeTorch ready.
+
+SAGE Memory ready.
+
+
+Pre-loading drone knowledge...
+  [nav     ] [OK] return to home base immediately
+  [nav     ] [OK] fly to waypoint alpha at 50 metres altitude
+  [nav     ] [OK] hold position and hover
+  [nav     ] [OK] land at designated landing zone
+  [nav     ] [OK] ascend to safe altitude above obstacles
+  [nav     ] [OK] descend slowly to landing approach
+  [nav     ] [OK] navigate around obstacle on the left
+  [nav     ] [OK] emergency landing procedure activated
+  [objects ] [OK] tree detected ahead
+  [objects ] [OK] building structure blocking path
+  [objects ] [OK] person detected below drone
+  [objects ] [OK] vehicle on ground
+  [objects ] [OK] power lines detected
+  [objects ] [OK] water body detected
+  [objects ] [OK] open field clear for landing
+  [objects ] [OK] bird in flight path
+  [objects ] [OK] drone battery low warning
+  [mission ] [OK] primary mission objective is aerial survey
+  [mission ] [OK] do not fly over restricted airspace
+  [mission ] [OK] maintain visual line of sight
+  [mission ] [OK] wind speed exceeds safe operating threshold
+  [mission ] [OK] mission complete return to base
+  [mission ] [OK] begin search pattern grid alpha
+  [mission ] [OK] connection to ground station lost
+  [mission ] [OK] GPS signal degraded use visual navigation
+  [mission ] [OK] all systems nominal proceed with mission
+
+  [actions] Pre-seeding autonomous decision baseline...
+  [actions ] [OK] 'tree detected ahead'
+             -> 'Reduce speed, alter heading 30 degrees right to avoid o'
+  [actions ] [OK] 'battery level at 20 percent'
+             -> 'Abort current task. Return to home base immediately on '
+  [actions ] [OK] 'GPS signal degraded accuracy reduce'
+             -> 'Reduce speed. Switch to visual navigation. Hold current'
+  [actions ] [OK] 'person detected below drone'
+             -> 'Increase altitude to 50 metres. Move laterally 20 metre'
+  [actions ] [OK] 'strong wind detected drone drifting'
+             -> 'Reduce altitude to 20 metres. Compensate heading into w'
+  [actions ] [OK] 'power lines detected crossing fligh'
+             -> 'Stop immediately. Ascend 25 metres above power lines be'
+  [actions ] [OK] 'connection to ground station lost'
+             -> 'Continue mission autonomously. Use SAGE memory for deci'
+  [actions ] [OK] 'low visibility fog reducing camera '
+             -> 'Reduce speed to 2 metres per second. Activate proximity'
+  [actions ] [OK] 'mission area survey complete'
+             -> 'Return to home base at cruise altitude. Log mission com'
+  [actions ] [OK] 'all systems nominal proceed with mi'
+             -> 'Continue current mission at planned speed and altitude.'
+  [actions ] [OK] 'obstacle detected on current path'
+             -> 'Stop. Assess obstacle size. Navigate around using 3D av'
+  [actions ] [OK] 'emergency landing procedure activat'
+             -> 'Find nearest flat open ground. Descend at safe rate. Cu'
+
+Pre-load complete: nav=8 | objects=9 | mission=9 | actions=12
+
+Cube saved to ./sage_state_v1/nav
+Cube saved to ./sage_state_v1/objects
+Cube saved to ./sage_state_v1/mission
+Cube saved to ./sage_state_v1/actions
+
+SAGE saved -> ./sage_state_v1
+  Action memories: 6
+  This session:    26 observations
