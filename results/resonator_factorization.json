@@ -1,0 +1,350 @@
+{
+  "experiment": "Test 11 -- Resonator factorization (pre-registered)",
+  "config": {
+    "seed": 42,
+    "D": 768,
+    "T_max": 100,
+    "N_sweep": [
+      50,
+      100,
+      200,
+      500
+    ],
+    "draws": 5,
+    "trials_per_draw": 40,
+    "gate": {
+      "min_N": 100,
+      "delta_pp": 10.0,
+      "abs_acc": 0.7
+    }
+  },
+  "cells": {
+    "ideal|N=50": {
+      "acc": {
+        "resonator": 0.3,
+        "icm": 0.09,
+        "greedy": 0.09,
+        "subset": 0.005
+      },
+      "factor_acc": {
+        "resonator": 0.40666666666666673,
+        "icm": 0.1
+      },
+      "iters_mean": {
+        "resonator": 13.165,
+        "icm": 4.525
+      },
+      "res_vs_icm": {
+        "delta": 0.21,
+        "ci95": [
+          0.15,
+          0.275
+        ],
+        "mcnemar_p": 4.461782054931973e-10,
+        "n10_res_only": 46,
+        "n01_icm_only": 4
+      },
+      "n_trials": 200
+    },
+    "ideal|N=100": {
+      "acc": {
+        "resonator": 0.01,
+        "icm": 0.015,
+        "greedy": 0.015,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.03,
+        "icm": 0.023333333333333334
+      },
+      "iters_mean": {
+        "resonator": 15.49,
+        "icm": 4.605
+      },
+      "res_vs_icm": {
+        "delta": -0.004999999999999999,
+        "ci95": [
+          -0.03,
+          0.015
+        ],
+        "mcnemar_p": 1.0,
+        "n10_res_only": 2,
+        "n01_icm_only": 3
+      },
+      "n_trials": 200
+    },
+    "ideal|N=200": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 0.0,
+        "greedy": 0.0,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.003333333333333333,
+        "icm": 0.011666666666666665
+      },
+      "iters_mean": {
+        "resonator": 13.32,
+        "icm": 4.605
+      },
+      "res_vs_icm": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mcnemar_p": 1.0,
+        "n10_res_only": 0,
+        "n01_icm_only": 0
+      },
+      "n_trials": 200
+    },
+    "ideal|N=500": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 0.0,
+        "greedy": 0.0,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.003333333333333333,
+        "icm": 0.003333333333333333
+      },
+      "iters_mean": {
+        "resonator": 12.55,
+        "icm": 4.63
+      },
+      "res_vs_icm": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mcnemar_p": 1.0,
+        "n10_res_only": 0,
+        "n01_icm_only": 0
+      },
+      "n_trials": 200
+    },
+    "real_raw|N=50": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 0.995,
+        "greedy": 0.99,
+        "subset": 0.005
+      },
+      "factor_acc": {
+        "resonator": 0.04833333333333333,
+        "icm": 0.9966666666666666
+      },
+      "iters_mean": {
+        "resonator": 4.09,
+        "icm": 4.005
+      },
+      "res_vs_icm": {
+        "delta": -0.995,
+        "ci95": [
+          -1.0,
+          -0.985
+        ],
+        "mcnemar_p": 2.4892061111444567e-60,
+        "n10_res_only": 0,
+        "n01_icm_only": 199
+      },
+      "n_trials": 200
+    },
+    "real_raw|N=100": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 1.0,
+        "greedy": 0.995,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.006666666666666666,
+        "icm": 1.0
+      },
+      "iters_mean": {
+        "resonator": 4.01,
+        "icm": 4.005
+      },
+      "res_vs_icm": {
+        "delta": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "mcnemar_p": 1.2446030555722283e-60,
+        "n10_res_only": 0,
+        "n01_icm_only": 200
+      },
+      "n_trials": 200
+    },
+    "real_raw|N=200": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 0.98,
+        "greedy": 0.96,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.006666666666666666,
+        "icm": 0.985
+      },
+      "iters_mean": {
+        "resonator": 4.02,
+        "icm": 4.025
+      },
+      "res_vs_icm": {
+        "delta": -0.98,
+        "ci95": [
+          -0.995,
+          -0.96
+        ],
+        "mcnemar_p": 1.9913648889155653e-59,
+        "n10_res_only": 0,
+        "n01_icm_only": 196
+      },
+      "n_trials": 200
+    },
+    "real_raw|N=500": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 0.965,
+        "greedy": 0.945,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.003333333333333333,
+        "icm": 0.97
+      },
+      "iters_mean": {
+        "resonator": 4.01,
+        "icm": 4.025
+      },
+      "res_vs_icm": {
+        "delta": -0.965,
+        "ci95": [
+          -0.99,
+          -0.94
+        ],
+        "mcnemar_p": 1.5930919111324523e-58,
+        "n10_res_only": 0,
+        "n01_icm_only": 193
+      },
+      "n_trials": 200
+    },
+    "real_iso|N=50": {
+      "acc": {
+        "resonator": 0.295,
+        "icm": 0.095,
+        "greedy": 0.08,
+        "subset": 0.01
+      },
+      "factor_acc": {
+        "resonator": 0.365,
+        "icm": 0.11166666666666666
+      },
+      "iters_mean": {
+        "resonator": 11.785,
+        "icm": 4.43
+      },
+      "res_vs_icm": {
+        "delta": 0.19999999999999998,
+        "ci95": [
+          0.13,
+          0.27
+        ],
+        "mcnemar_p": 1.6163814566157175e-07,
+        "n10_res_only": 50,
+        "n01_icm_only": 10
+      },
+      "n_trials": 200
+    },
+    "real_iso|N=100": {
+      "acc": {
+        "resonator": 0.035,
+        "icm": 0.02,
+        "greedy": 0.015,
+        "subset": 0.005
+      },
+      "factor_acc": {
+        "resonator": 0.06833333333333333,
+        "icm": 0.03166666666666666
+      },
+      "iters_mean": {
+        "resonator": 12.845,
+        "icm": 4.62
+      },
+      "res_vs_icm": {
+        "delta": 0.015000000000000003,
+        "ci95": [
+          -0.015,
+          0.05
+        ],
+        "mcnemar_p": 0.548828125,
+        "n10_res_only": 7,
+        "n01_icm_only": 4
+      },
+      "n_trials": 200
+    },
+    "real_iso|N=200": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 0.0,
+        "greedy": 0.0,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.013333333333333332,
+        "icm": 0.005
+      },
+      "iters_mean": {
+        "resonator": 14.19,
+        "icm": 4.735
+      },
+      "res_vs_icm": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mcnemar_p": 1.0,
+        "n10_res_only": 0,
+        "n01_icm_only": 0
+      },
+      "n_trials": 200
+    },
+    "real_iso|N=500": {
+      "acc": {
+        "resonator": 0.0,
+        "icm": 0.0,
+        "greedy": 0.0,
+        "subset": 0.0
+      },
+      "factor_acc": {
+        "resonator": 0.003333333333333333,
+        "icm": 0.0
+      },
+      "iters_mean": {
+        "resonator": 13.145,
+        "icm": 4.755
+      },
+      "res_vs_icm": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mcnemar_p": 1.0,
+        "n10_res_only": 0,
+        "n01_icm_only": 0
+      },
+      "n_trials": 200
+    }
+  },
+  "sanity_ok": false,
+  "verdict": "IMPLEMENTATION SUSPECT (ideal N=100 below 90%) -- debug before verdict",
+  "runtime_sec": 448.0
+}

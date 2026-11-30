@@ -1,0 +1,470 @@
+{
+  "experiment": "Test 12 -- Anisotropy vs factorization (real embeddings)",
+  "synthetic_fallback": false,
+  "config": {
+    "seed": 20260803,
+    "D": 768,
+    "npc_sweep": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      20
+    ],
+    "N_sweep": [
+      50,
+      100,
+      200,
+      500
+    ],
+    "trials_per_cell": 40
+  },
+  "predictions": {
+    "P1": "accuracy falls monotonically with n_pc",
+    "P2": "drop tracks mean|cos|",
+    "P3": "greedy within 5pp of icm where icm is high",
+    "P4": "resonator flat/low at all n_pc"
+  },
+  "cells": {
+    "npc=0|N=50": {
+      "n_pc": 0,
+      "N": 50,
+      "M": 125000,
+      "mean_abs_cos": 0.4332975658054505,
+      "acc": {
+        "greedy": 1.0,
+        "icm": 1.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.5300324178468613,
+      "icm_iters_mean": 1.0,
+      "selected_pair_cos": 0.4168165245207117,
+      "n_trials": 40
+    },
+    "npc=0|N=100": {
+      "n_pc": 0,
+      "N": 100,
+      "M": 1000000,
+      "mean_abs_cos": 0.4332975658054505,
+      "acc": {
+        "greedy": 0.95,
+        "icm": 1.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.49622650381604877,
+      "icm_iters_mean": 1.05,
+      "selected_pair_cos": 0.4307617484028826,
+      "n_trials": 40
+    },
+    "npc=0|N=200": {
+      "n_pc": 0,
+      "N": 200,
+      "M": 8000000,
+      "mean_abs_cos": 0.4332975658054505,
+      "acc": {
+        "greedy": 1.0,
+        "icm": 1.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.46085198127884014,
+      "icm_iters_mean": 1.0,
+      "selected_pair_cos": 0.4476521938856031,
+      "n_trials": 40
+    },
+    "npc=0|N=500": {
+      "n_pc": 0,
+      "N": 500,
+      "M": 125000000,
+      "mean_abs_cos": 0.4332975658054505,
+      "acc": {
+        "greedy": 1.0,
+        "icm": 1.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.4158874354960561,
+      "icm_iters_mean": 1.0,
+      "selected_pair_cos": 0.4338012044507761,
+      "n_trials": 40
+    },
+    "npc=1|N=50": {
+      "n_pc": 1,
+      "N": 50,
+      "M": 125000,
+      "mean_abs_cos": 0.04762933069741851,
+      "acc": {
+        "greedy": 0.025,
+        "icm": 0.05,
+        "res": 0.1,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 0.975,
+      "margin_mean": 0.7974254265088432,
+      "icm_iters_mean": 4.525,
+      "selected_pair_cos": 0.04517798176024286,
+      "n_trials": 40
+    },
+    "npc=1|N=100": {
+      "n_pc": 1,
+      "N": 100,
+      "M": 1000000,
+      "mean_abs_cos": 0.04762933069741851,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.05,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7865698377907429,
+      "icm_iters_mean": 4.6,
+      "selected_pair_cos": 0.04661033785928662,
+      "n_trials": 40
+    },
+    "npc=1|N=200": {
+      "n_pc": 1,
+      "N": 200,
+      "M": 8000000,
+      "mean_abs_cos": 0.04762933069741851,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7184891832531561,
+      "icm_iters_mean": 4.525,
+      "selected_pair_cos": 0.04801566060051935,
+      "n_trials": 40
+    },
+    "npc=1|N=500": {
+      "n_pc": 1,
+      "N": 500,
+      "M": 125000000,
+      "mean_abs_cos": 0.04762933069741851,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.6493062589606404,
+      "icm_iters_mean": 4.55,
+      "selected_pair_cos": 0.04841615628634514,
+      "n_trials": 40
+    },
+    "npc=2|N=50": {
+      "n_pc": 2,
+      "N": 50,
+      "M": 125000,
+      "mean_abs_cos": 0.04770098605216498,
+      "acc": {
+        "greedy": 0.1,
+        "icm": 0.1,
+        "res": 0.275,
+        "table_bytes": 0.0,
+        "enum_flops": 0.025
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.8146260361895958,
+      "icm_iters_mean": 4.125,
+      "selected_pair_cos": 0.04134000137890098,
+      "n_trials": 40
+    },
+    "npc=2|N=100": {
+      "n_pc": 2,
+      "N": 100,
+      "M": 1000000,
+      "mean_abs_cos": 0.04770098605216498,
+      "acc": {
+        "greedy": 0.025,
+        "icm": 0.05,
+        "res": 0.025,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7656104272670665,
+      "icm_iters_mean": 4.475,
+      "selected_pair_cos": 0.048443695643768686,
+      "n_trials": 40
+    },
+    "npc=2|N=200": {
+      "n_pc": 2,
+      "N": 200,
+      "M": 8000000,
+      "mean_abs_cos": 0.04770098605216498,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.025,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7295820515546481,
+      "icm_iters_mean": 4.575,
+      "selected_pair_cos": 0.047340894490314436,
+      "n_trials": 40
+    },
+    "npc=2|N=500": {
+      "n_pc": 2,
+      "N": 500,
+      "M": 125000000,
+      "mean_abs_cos": 0.04770098605216498,
+      "acc": {
+        "greedy": 0.025,
+        "icm": 0.025,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.645086552738513,
+      "icm_iters_mean": 4.525,
+      "selected_pair_cos": 0.043959538717464275,
+      "n_trials": 40
+    },
+    "npc=5|N=50": {
+      "n_pc": 5,
+      "N": 50,
+      "M": 125000,
+      "mean_abs_cos": 0.04673807283557415,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.225,
+        "table_bytes": 0.0,
+        "enum_flops": 0.025
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.8152159671214081,
+      "icm_iters_mean": 4.5,
+      "selected_pair_cos": 0.03965347835332531,
+      "n_trials": 40
+    },
+    "npc=5|N=100": {
+      "n_pc": 5,
+      "N": 100,
+      "M": 1000000,
+      "mean_abs_cos": 0.04673807283557415,
+      "acc": {
+        "greedy": 0.025,
+        "icm": 0.05,
+        "res": 0.025,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7954098822842947,
+      "icm_iters_mean": 4.45,
+      "selected_pair_cos": 0.05002548827634164,
+      "n_trials": 40
+    },
+    "npc=5|N=200": {
+      "n_pc": 5,
+      "N": 200,
+      "M": 8000000,
+      "mean_abs_cos": 0.04673807283557415,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7081666933148616,
+      "icm_iters_mean": 4.725,
+      "selected_pair_cos": 0.04808064608473482,
+      "n_trials": 40
+    },
+    "npc=5|N=500": {
+      "n_pc": 5,
+      "N": 500,
+      "M": 125000000,
+      "mean_abs_cos": 0.04673807283557415,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.6639409264683058,
+      "icm_iters_mean": 4.725,
+      "selected_pair_cos": 0.044746758159838654,
+      "n_trials": 40
+    },
+    "npc=10|N=50": {
+      "n_pc": 10,
+      "N": 50,
+      "M": 125000,
+      "mean_abs_cos": 0.04627536526220687,
+      "acc": {
+        "greedy": 0.025,
+        "icm": 0.05,
+        "res": 0.25,
+        "table_bytes": 0.0,
+        "enum_flops": 0.025
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.8418255352655208,
+      "icm_iters_mean": 4.375,
+      "selected_pair_cos": 0.048196250186960575,
+      "n_trials": 40
+    },
+    "npc=10|N=100": {
+      "n_pc": 10,
+      "N": 100,
+      "M": 1000000,
+      "mean_abs_cos": 0.04627536526220687,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.025,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7801995011459673,
+      "icm_iters_mean": 4.725,
+      "selected_pair_cos": 0.04871190864351001,
+      "n_trials": 40
+    },
+    "npc=10|N=200": {
+      "n_pc": 10,
+      "N": 200,
+      "M": 8000000,
+      "mean_abs_cos": 0.04627536526220687,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.7486303961671102,
+      "icm_iters_mean": 4.6,
+      "selected_pair_cos": 0.04334476032865382,
+      "n_trials": 40
+    },
+    "npc=10|N=500": {
+      "n_pc": 10,
+      "N": 500,
+      "M": 125000000,
+      "mean_abs_cos": 0.04627536526220687,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.6740257686043314,
+      "icm_iters_mean": 4.75,
+      "selected_pair_cos": 0.039492093302488686,
+      "n_trials": 40
+    },
+    "npc=20|N=50": {
+      "n_pc": 20,
+      "N": 50,
+      "M": 125000,
+      "mean_abs_cos": 0.046396052745906045,
+      "acc": {
+        "greedy": 0.025,
+        "icm": 0.025,
+        "res": 0.275,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.8328423885755978,
+      "icm_iters_mean": 4.475,
+      "selected_pair_cos": 0.04401968028464049,
+      "n_trials": 40
+    },
+    "npc=20|N=100": {
+      "n_pc": 20,
+      "N": 100,
+      "M": 1000000,
+      "mean_abs_cos": 0.046396052745906045,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.075,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.8125379877635759,
+      "icm_iters_mean": 4.65,
+      "selected_pair_cos": 0.04241495508631252,
+      "n_trials": 40
+    },
+    "npc=20|N=200": {
+      "n_pc": 20,
+      "N": 200,
+      "M": 8000000,
+      "mean_abs_cos": 0.046396052745906045,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.777158898237438,
+      "icm_iters_mean": 4.85,
+      "selected_pair_cos": 0.05351131782051303,
+      "n_trials": 40
+    },
+    "npc=20|N=500": {
+      "n_pc": 20,
+      "N": 500,
+      "M": 125000000,
+      "mean_abs_cos": 0.046396052745906045,
+      "acc": {
+        "greedy": 0.0,
+        "icm": 0.0,
+        "res": 0.0,
+        "table_bytes": 0.0,
+        "enum_flops": 0.0
+      },
+      "distinct_frac": 1.0,
+      "margin_mean": 0.6442274391119021,
+      "icm_iters_mean": 4.675,
+      "selected_pair_cos": 0.039757406694544355,
+      "n_trials": 40
+    }
+  },
+  "predictions_met": {
+    "P1": true,
+    "P3": true,
+    "P4": true
+  },
+  "verdict": "CONFIRMED -- anisotropy enables greedy factorization; isotropization destroys it. ICM beats both matched-resource baselines by >10pp at: npc=0|N=50, npc=0|N=100, npc=0|N=200, npc=0|N=500. P1=True P3=True P4=True",
+  "runtime_sec": 236.6
+}

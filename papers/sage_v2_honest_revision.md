@@ -105,8 +105,9 @@ the honest claim is "SAGE = a good bounded store," not "SAGE > vector stores."
 > Hopfield / attention operation (Ramsauer et al., 2021); its merge-on-write update
 > is a hard form of the delta-rule fast-weight write (Schlag, Irie & Schmidhuber,
 > 2021); and its slot decay corresponds to palimpsest forgetting in Hopfield
-> memories (Storkey & Valabregue). At an equal memory budget, a dense Hopfield layer
-> has exponentially higher capacity than SAGE's one-vector-per-slot scheme. SAGE
+> memories (Storkey & Valabregue). Like a modern Hopfield network, SAGE stores
+> one vector per pattern, so at equal storage both hold the same number of items;
+> Hopfield capacity bounds (Hu, Wu & Liu, NeurIPS 2024) apply to SAGE's slots too. SAGE
 > therefore does not introduce a new retrieval mechanism; its value is as a
 > transparent, weight-free, gradient-free *instantiation* of bounded continual
 > associative memory, with directly inspectable slots, for regimes where

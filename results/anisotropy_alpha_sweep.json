@@ -1,0 +1,274 @@
+{
+  "experiment": "Test 14 -- Partial anisotropy alpha sweep",
+  "config": {
+    "seed": 20260803,
+    "D": 768,
+    "N": 200,
+    "n_pc": 1,
+    "alphas": [
+      1.0,
+      0.8,
+      0.6,
+      0.5,
+      0.4,
+      0.3,
+      0.2,
+      0.15,
+      0.1,
+      0.05,
+      0.0
+    ],
+    "K_memory": [
+      8,
+      20,
+      32
+    ],
+    "K_gate": 32,
+    "threshold": 0.7,
+    "trials_per_cell": 90
+  },
+  "question": "does an alpha exist where factorization >= 70% AND cued@K=32 >= 70%?",
+  "predictions": {
+    "P1": "mean|cos| rises monotonically with alpha",
+    "P2": "factorization rises with alpha",
+    "P3": "cued@K32 falls with alpha",
+    "P4": "DELIBERATELY UNREGISTERED -- overlap is the question"
+  },
+  "cells": {
+    "alpha=1.00": {
+      "alpha": 1.0,
+      "mean_abs_cos": 0.43329756580545054,
+      "N": 200,
+      "factorization_acc": 0.9777777777777777,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 0.6444444444444445,
+        "32": 0.3111111111111111
+      },
+      "margin_mean": {
+        "8": 0.19687052483762188,
+        "20": 0.04917926922343194,
+        "32": 0.023890173867463595
+      },
+      "objective_min": 0.3111111111111111,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.80": {
+      "alpha": 0.8,
+      "mean_abs_cos": 0.32806809760943445,
+      "N": 200,
+      "factorization_acc": 0.9333333333333333,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 0.9,
+        "32": 0.5555555555555556
+      },
+      "margin_mean": {
+        "8": 0.3062027538716236,
+        "20": 0.1251504415796202,
+        "32": 0.0511965157387227
+      },
+      "objective_min": 0.5555555555555556,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.60": {
+      "alpha": 0.6,
+      "mean_abs_cos": 0.2193976228657316,
+      "N": 200,
+      "factorization_acc": 0.8333333333333334,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 0.9777777777777777,
+        "32": 0.8444444444444444
+      },
+      "margin_mean": {
+        "8": 0.44234828697252687,
+        "20": 0.24047856812852042,
+        "32": 0.14660340168228306
+      },
+      "objective_min": 0.8333333333333334,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.50": {
+      "alpha": 0.5,
+      "mean_abs_cos": 0.16321228743577712,
+      "N": 200,
+      "factorization_acc": 0.6333333333333333,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9444444444444444
+      },
+      "margin_mean": {
+        "8": 0.48851488547993815,
+        "20": 0.33510327536331447,
+        "32": 0.22526565502317394
+      },
+      "objective_min": 0.6333333333333333,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.40": {
+      "alpha": 0.4,
+      "mean_abs_cos": 0.10977382967219514,
+      "N": 200,
+      "factorization_acc": 0.28888888888888886,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9666666666666667
+      },
+      "margin_mean": {
+        "8": 0.5622103597322053,
+        "20": 0.41870297307759496,
+        "32": 0.2711080913921541
+      },
+      "objective_min": 0.28888888888888886,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.30": {
+      "alpha": 0.3,
+      "mean_abs_cos": 0.07254894019968197,
+      "N": 200,
+      "factorization_acc": 0.14444444444444443,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9777777777777777
+      },
+      "margin_mean": {
+        "8": 0.599816223479852,
+        "20": 0.4453315929837971,
+        "32": 0.33758248093051096
+      },
+      "objective_min": 0.14444444444444443,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.20": {
+      "alpha": 0.2,
+      "mean_abs_cos": 0.05263621688435299,
+      "N": 200,
+      "factorization_acc": 0.022222222222222223,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9777777777777777
+      },
+      "margin_mean": {
+        "8": 0.6214141804719888,
+        "20": 0.4986340763686328,
+        "32": 0.377541557559882
+      },
+      "objective_min": 0.022222222222222223,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.15": {
+      "alpha": 0.15,
+      "mean_abs_cos": 0.04912648261504296,
+      "N": 200,
+      "factorization_acc": 0.022222222222222223,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9888888888888889
+      },
+      "margin_mean": {
+        "8": 0.6254342925392271,
+        "20": 0.5122641567100816,
+        "32": 0.3996737521817429
+      },
+      "objective_min": 0.022222222222222223,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.10": {
+      "alpha": 0.1,
+      "mean_abs_cos": 0.04816168499498223,
+      "N": 200,
+      "factorization_acc": 0.0,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9666666666666667
+      },
+      "margin_mean": {
+        "8": 0.6486193623852907,
+        "20": 0.4976207375746726,
+        "32": 0.38781618708759896
+      },
+      "objective_min": 0.0,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.05": {
+      "alpha": 0.05,
+      "mean_abs_cos": 0.0475501390713072,
+      "N": 200,
+      "factorization_acc": 0.022222222222222223,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9888888888888889
+      },
+      "margin_mean": {
+        "8": 0.6196216916864924,
+        "20": 0.5121811883703452,
+        "32": 0.41278177975284236
+      },
+      "objective_min": 0.022222222222222223,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    },
+    "alpha=0.00": {
+      "alpha": 0.0,
+      "mean_abs_cos": 0.04829026804512018,
+      "N": 200,
+      "factorization_acc": 0.0,
+      "cued_acc": {
+        "8": 1.0,
+        "20": 1.0,
+        "32": 0.9555555555555556
+      },
+      "margin_mean": {
+        "8": 0.6148413033578497,
+        "20": 0.5175938283255972,
+        "32": 0.38251227691391926
+      },
+      "objective_min": 0.0,
+      "chance_cued": 0.005,
+      "n_trials": 90
+    }
+  },
+  "predictions_met": {
+    "P1": true,
+    "P2": true,
+    "P3": true
+  },
+  "best_compromise": {
+    "alpha": 0.6,
+    "mean_abs_cos": 0.2193976228657316,
+    "N": 200,
+    "factorization_acc": 0.8333333333333334,
+    "cued_acc": {
+      "8": 1.0,
+      "20": 0.9777777777777777,
+      "32": 0.8444444444444444
+    },
+    "margin_mean": {
+      "8": 0.44234828697252687,
+      "20": 0.24047856812852042,
+      "32": 0.14660340168228306
+    },
+    "objective_min": 0.8333333333333334,
+    "chance_cued": 0.005,
+    "n_trials": 90
+  },
+  "verdict": "SWEET SPOT FOUND -- the trade-off is TUNABLE. Both metrics >=70% at: alpha=0.60 (fact 0.83 / cued 0.84, |cos| 0.219). SAGE gains one preprocessing knob instead of an either/or.  || P1=True P2=True P3=True",
+  "runtime_sec": 29.1
+}

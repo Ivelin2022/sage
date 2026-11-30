@@ -13,15 +13,16 @@
 > **Honest summary.** SAGE stores knowledge as embedding vectors at fixed slots,
 > retrieves by cosine similarity, and writes with local Hebbian updates — **no
 > backpropagation, no retraining**. Tested against strong baselines, it **beats
-> gradient-trained neural networks on catastrophic forgetting** but **ties** the
-> simple non-parametric methods (nearest-class-mean, per-class k-means) — it does
-> not beat them. The 3-D "geometry" is a visualization/addressing layer, not the
+> gradient-trained neural networks on catastrophic forgetting**, but it only shares
+> that property with simple non-parametric methods, and a storage-matched
+> per-class k-means **beats** it (90.8% vs 86.2% on MNIST). The 3-D "geometry" is a visualization/addressing layer, not the
 > computation. This repository is a working system **plus** an honest, baseline-
 > anchored study that reports exactly where a geometric memory does and does not
 > help.
 >
 > *This supersedes the earlier "the geometry computes / 0.000% sparsity" framing.
-> See [`papers/`](papers/) (v2/v3) and the reconciliation table in the main paper.*
+> The current paper is [`papers/SAGE_v25.pdf`](papers/SAGE_v25.pdf) (30 Nov 2026);
+> its Appendix A lists every correction.*
 
 ## See it work — three case studies
 
@@ -57,6 +58,16 @@ traversal ties plain vector arithmetic, and three follow-up "kill-shots"
 lose to a standard method. Every number is traceable to a file in
 [`results/`](results/); the full log is [`findings.md`](findings.md).
 
+Two later results (September 2026) are reported in v25. First, a **calibration
+rule for FHRR binding on learned embeddings**: the best amount of shared component
+to keep varies across encoders, but the mean-vector norm at the optimum is nearly
+constant (about 0.47), and a sealed, hash-committed prediction recovered the
+optimum for new encoders (MAE 0.032 vs 0.28 for the best constant). Second,
+**EXP-D2** closes spatial routing: learned positions up to 64-D reach 0.74 recall@10
+against 0.89 for matched-budget IVF. Files are in
+[`results_substrates/`](results_substrates/), logged in
+[`findings_substrates.md`](findings_substrates.md).
+
 ## Quickstart
 
 ```bash
@@ -81,9 +92,12 @@ core/            gradient-free memory + binding + retrieval primitives
 experiments/     the staged study, forgetting benchmark, and the 3 kill-shots
 demos/           the three LLM + SAGE case-study demos (self-contained)
 results/         JSON + PNG every paper number traces to
-papers/          v3 papers (main + drone, docx + pdf) + figures + v2 drafts
+results_substrates/  calibration-rule (EXP2, EXP2b) and EXP-D2 result files
+preregistrations/    pre-registration documents
+papers/          v25 main paper (current), v3 papers, figures, v2 drafts
 web_assets/      logo, charts, case-study posters
-findings.md      per-experiment log (the honest record)
+findings.md      per-experiment log (the honest record; corrections dated 2026-11-30)
+findings_substrates.md  log for EXP2, EXP2b and EXP-D2
 cube_core*.py    the original Cartesian-cube implementation (V1-V4)
 archive_v1/      superseded v1 paper PDFs (kept for history)
 ```
@@ -103,7 +117,12 @@ undesirable (edge / neuromorphic / streaming).
 
 ## Papers
 
-- **SAGE: A Weight-Free Bounded Associative Memory** (main) —
+- **Current (v25, 30 Nov 2026):** SAGE: A Gradient-Free Bounded Associative Memory,
+  a Calibration Rule for Binding on Learned Embeddings, and a Pre-Registered
+  Falsification of Geometric Routing —
+  [`papers/SAGE_v25.pdf`](papers/SAGE_v25.pdf). Supersedes v3 and earlier.
+- **SAGE: A Weight-Free Bounded Associative Memory** (main, v3, kept for history;
+  its claim about modern Hopfield capacity is withdrawn in v25) —
   [`papers/SAGE_v3_main.pdf`](papers/SAGE_v3_main.pdf).
 - **Graceful Degradation in Autonomous Agents** (drone) —
   [`papers/SAGE_v3_drone.pdf`](papers/SAGE_v3_drone.pdf).

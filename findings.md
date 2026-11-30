@@ -116,6 +116,7 @@ honestly - a closed-negative (cf. Test 9E) is a valid outcome.
 - Stream of 4000 fact-updates over 500 keys (avg 8.0 updates/key); query current value, fuzzy keys, D=768. Budget sweep [128, 256, 500, 1000].
 - At budget B=500 (=#keys): SAGE-flat=100.0%, DB-dedup=100.0%, DB-fifo=63.2%, SAGE-grid=7.8%; DB-unbounded=100.0% at 4000 entries (vs SAGE's 500).
 - **SAGE-flat vs DB-fifo (consolidation vs naive evict) = +36.8 pp; SAGE-flat vs DB-dedup (smart bounded store, exact last value) = +0.0 pp (near-TIE; dedup may slightly lead - SAGE has no edge over a good store); SAGE-flat vs SAGE-grid (3-D geometry) = +92.2 pp.**
+- [ADDED 2026-11-30] Cells with budget below #keys: B=128 SAGE-flat 25.6 / DB-dedup 26.0 / DB-fifo 22.8; B=256 51.2 / 51.4 / 40.8. SAGE-flat accuracy equals B/500 exactly: it keeps one slot per key and consolidates nothing beyond that. The B=500 headline cannot separate methods (any dedup store scores 100% there).
 - HONEST CONCLUSION: SAGE-flat beats NAIVE vector-DB usage (unbounded bloat / FIFO wasting budget on duplicate writes) but TIES a well-designed bounded dedup store (DB-dedup) - because SAGE-flat IS one. The 3-D geometry contributes NOTHING (SAGE-grid collapses via collisions). Defensible claim: the right DESIGN is bounded + self-consolidating + decaying; SAGE is a valid instance, the geometry is not load-bearing.
 
 ## STRATEGIC SYNTHESIS (2026-06-18) - what the whole arc established
@@ -130,7 +131,7 @@ honestly - a closed-negative (cf. Test 9E) is a valid outcome.
 
 - sklearn digits, class-incremental (5 tasks x 2 classes), SGD 8 epochs/task (honest forgetting; an earlier strawman SGD that single-passed and collapsed to ~chance was caught by /code-review and fixed), 7 orderings incl. adversarial. Frozen features (D=64).
 - Final acc (mean+/-std) / first-task acc (forgetting): SGD-MLP 19.8/0.0, Replay 87.4/81.8, NCM 87.0/84.5, SAGE-flat 85.3/84.1, SAGE-grid 35.5/6.2.
-- SAGE-flat vs SGD-MLP (neural net): final +65.6 pp, first-task +84.1 pp, order-std 1.3 vs 0.2 (SAGE more robust). vs NCM (simple no-forget): -1.7 pp (~TIE). vs SAGE-grid (3-D geometry): +49.8 pp.
+- SAGE-flat vs SGD-MLP (neural net): final +65.6 pp, first-task +84.1 pp, order-std 1.3 vs 0.2 [CORRECTED 2026-11-30: SGD's lower spread comes from collapsing to ~20% on every ordering, so this is NOT evidence that SAGE is more robust. Worst (adversarial) ordering: SAGE-flat 83.7 vs SGD-MLP 19.4]. vs NCM (simple no-forget): -1.7 pp (~TIE). vs SAGE-grid (3-D geometry): +49.8 pp.
 - HONEST: SAGE joins the no-forget, gradient-free, order-robust cluster (with NCM) and beats the NEURAL methods that forget - its one real structural edge, benchmarked. Ties NCM (no edge over the simplest no-forget method); geometry hurts (SAGE-grid). NOTE: SGD forgets as a CLIFF (all-but-last-task -> 0%), not a graded gradient.
 
 ## Forgetting + order-robustness benchmark (continual learning) [mnist] -- AUTHORITATIVE (consolidated; supersedes the 4 stale [mnist] appends)
@@ -161,7 +162,7 @@ honestly - a closed-negative (cf. Test 9E) is a valid outcome.
 
 - Task: store K key->value-id facts (V=256), retrieve by key, at a FIXED byte budget. VSA tested at BOTH 8 B/dim (complex bundle) and 4 B/dim (phase-only, charitable) vs HashVote (best d in [1, 2, 4, 8] hashed rows, majority vote) - the strong classical fixed-footprint KV (stores no keys). Paired RNG, 20 trials, mean+/-std; SURVIVES needs >2pp AND >2 s.e.
 - Budgets [2048, 8192] B; K swept [5, 10, 20, 40, 80, 160, 320].
-- **VERDICT: FALSIFIED.** Best significant VSA-minus-HashVote margin = -990.0 pp; best raw margin = +0.7 pp. HashVote (fixed bytes, no key store, best-of-d) matches/beats BOTH VSA encodings everywhere; the 'a dict can't hold K facts in fixed bytes' claim dies to a hash table. Superposition is dominated, consistent with Kleyko/Frady/Sommer 2022.
+- **VERDICT: FALSIFIED.** No cell reached significance [CORRECTED 2026-11-30: the printed '-990.0 pp' was the code's -9.9 placeholder x100, shown when no cell is significant]; best raw margin = +0.7 pp. HashVote (fixed bytes, no key store, best-of-d) matches/beats BOTH VSA encodings everywhere; the 'a dict can't hold K facts in fixed bytes' claim dies to a hash table. Superposition is dominated, consistent with Kleyko/Frady/Sommer 2022.
 
 ## SAGE investigation - CLOSING SUMMARY (all arms falsified, 2026-06-18)
 
@@ -177,7 +178,7 @@ Three "ranked fix" kill-shots, each at EQUAL resource vs its strongest classical
 
 User reframe: "the memory is for AI / LLM models." Ran a 5-agent web-research brainstorm (LLM long-term memory landscape; gradient-free test-time niches; Hopfield/attention equivalence; neuromorphic cost model; adversarial triage). Convergent, cited result: **the LLM reframe opens NO new structural niche.**
 
-- WHAT SAGE PROVABLY IS (citations): its READ is transformer attention (Ramsauer 2020, "Hopfield Networks is All You Need"); its merge-WRITE is the delta-rule fast-weight write (Schlag/Irie/Schmidhuber 2021, "Linear Transformers Are Secretly Fast Weight Programmers"); its decay is palimpsest Hopfield (Storkey). No new mechanism. At EQUAL bytes a dense modern-Hopfield layer has EXPONENTIAL capacity vs SAGE's linear-K slots -> SAGE is strictly dominated as a raw store. For LLM memory, SAGE = RAG with a merge-upsert instead of append.
+- WHAT SAGE PROVABLY IS (citations): its READ is transformer attention (Ramsauer 2020, "Hopfield Networks is All You Need"); its merge-WRITE is the delta-rule fast-weight write (Schlag/Irie/Schmidhuber 2021, "Linear Transformers Are Secretly Fast Weight Programmers"); its decay is palimpsest Hopfield (Storkey). No new mechanism. [CORRECTED 2026-11-30: this line previously said a dense modern Hopfield layer has exponential capacity 'at equal bytes' and so strictly dominates SAGE. That is wrong. A modern Hopfield net stores each pattern as one row (N patterns = N x d numbers, the same as N SAGE slots); its exponential capacity counts how many well-separated patterns fit in d dimensions, not bytes. SAGE's argmax/softmax read IS a one-step modern Hopfield retrieval, with capacity set by slot count and pattern separation (spherical-code bound; Hu, Wu & Liu, NeurIPS 2024).] For LLM memory, SAGE = RAG with a merge-upsert instead of append.
 - PROPERTY LATTICE FULLY COVERED: gradient-free+associative = RAG & attention/Hopfield; bounded+consolidating = online k-means / bounded dedup store (SAGE already TIES this, agent_memory + MNIST); continual gradient-free write = RAG. No orphaned cell. The closest-to-orphan (superimposed/key-free) is owned by modern Hopfield (better capacity).
 - NICHES CHECKED, ALL COLLAPSE: edge/no-backprop -> a cache suffices; privacy/unlearning -> vector DB deletes rows too, and merge-for-no-raw-text DESTROYS clean per-fact deletion (properties fight); one-shot binding -> KV-cache IS gradient-free Hebbian binding (TTT=linear attention=fast weights, formal); continual personalization -> the already-banked win (beats GRADIENT methods, TIES prototype stores).
 - HARDWARE: ties NCM. The "Hebbian write needs no division, NCM's mean does" premise is REFUTED - analog conductance decay implements running means for free. SAGE wins only over backprop memory, shared by all gradient-free methods.
@@ -191,3 +192,303 @@ Reviewed the user's PUBLISHED v1 preprints in `PAPERS/` against the whole invest
 - **Drone paper** (`sage_drone_paper_final.pdf`): much healthier (explicit proof-of-concept + honest 6-gap analysis; graceful-degradation is structurally true). Fixable: "RAG can't / only SAGE can do this" is FALSE (any local vector-store fallback gives zero defaults) -> add the local-store baseline; drop "geometry computes".
 - **`LLI-CAMS...Dreaming...pdf` is NOT the user's** (Cleilson Elias de Sousa, UFRJ) -- a separate memory-for-AI framework; leave it.
 - DELIVERED honest v2 full manuscripts: `PAPERS/sage_arxiv_v2_full.md` (main, baseline-augmented Table 1 with today's numbers: SAGE beats neural nets, ties NCM, loses to per-class k-means 86.2 vs 90.8 McNemar p=4e-13; geometry decorative; sparsity withdrawn; positioned as attention/Hopfield/delta-rule family), `PAPERS/sage_drone_v2_full.md` (local-store baseline + Gap 7), and `PAPERS/sage_v2_honest_revision.md` (claim-by-claim corrections + arXiv changelog). The v2 = modest, defensible, integrity-preserving (a researcher who tested their own idea and reported it straight). Next: exact numbers from results/*.json, regenerate figures, convert to Word/LaTeX.
+
+## Test 11 -- Resonator factorization (pre-registered)
+- Task: factor s = e1(*)e2(*)e3, disjoint codebooks, no superposition. D=768 (real phasors: effective dof ~D/2), T_max=100, 200 trials/cell.
+- [ideal|N=50] res=43.0% icm=4.5% greedy=4.5% subset=0.0% | res-icm=+38.5pp CI[+31.5,+45.5] McNemar p=2.75e-21 | iters res=12.2
+- [ideal|N=100] res=7.0% icm=1.0% greedy=1.0% subset=0.0% | res-icm=+6.0pp CI[+2.5,+10.0] McNemar p=1.83e-03 | iters res=18.3
+- [ideal|N=200] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=16.7
+- [ideal|N=500] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=14.0
+- [real_raw|N=50] res=0.0% icm=99.5% greedy=99.0% subset=0.5% | res-icm=-99.5pp CI[-100.0,-98.5] McNemar p=2.49e-60 | iters res=4.1
+- [real_raw|N=100] res=0.0% icm=100.0% greedy=99.5% subset=0.0% | res-icm=-100.0pp CI[-100.0,-100.0] McNemar p=1.24e-60 | iters res=4.0
+- [real_raw|N=200] res=0.0% icm=98.0% greedy=96.0% subset=0.0% | res-icm=-98.0pp CI[-99.5,-96.0] McNemar p=1.99e-59 | iters res=4.0
+- [real_raw|N=500] res=0.0% icm=96.5% greedy=94.5% subset=0.0% | res-icm=-96.5pp CI[-99.0,-94.0] McNemar p=1.59e-58 | iters res=4.0
+- [real_iso|N=50] res=32.5% icm=9.0% greedy=8.0% subset=1.0% | res-icm=+23.5pp CI[+17.0,+30.5] McNemar p=1.75e-10 | iters res=11.7
+- [real_iso|N=100] res=4.0% icm=1.5% greedy=1.0% subset=0.0% | res-icm=+2.5pp CI[-0.5,+5.5] McNemar p=2.27e-01 | iters res=13.7
+- [real_iso|N=200] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=13.9
+- [real_iso|N=500] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=13.2
+- **VERDICT (computed vs pre-registered gate): IMPLEMENTATION SUSPECT (ideal N=100 below 90%) -- debug before verdict**
+
+## Test 11 -- Resonator factorization (pre-registered)
+- Task: factor s = e1(*)e2(*)e3, disjoint codebooks, no superposition. D=768 (real phasors: effective dof ~D/2), T_max=100, 200 trials/cell.
+- [ideal|N=50] res=30.0% icm=9.0% greedy=9.0% subset=0.5% | res-icm=+21.0pp CI[+15.0,+27.5] McNemar p=4.46e-10 | iters res=13.2
+- [ideal|N=100] res=1.0% icm=1.5% greedy=1.5% subset=0.0% | res-icm=-0.5pp CI[-3.0,+1.5] McNemar p=1.00e+00 | iters res=15.5
+- [ideal|N=200] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=13.3
+- [ideal|N=500] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=12.6
+- [real_raw|N=50] res=0.0% icm=99.5% greedy=99.0% subset=0.5% | res-icm=-99.5pp CI[-100.0,-98.5] McNemar p=2.49e-60 | iters res=4.1
+- [real_raw|N=100] res=0.0% icm=100.0% greedy=99.5% subset=0.0% | res-icm=-100.0pp CI[-100.0,-100.0] McNemar p=1.24e-60 | iters res=4.0
+- [real_raw|N=200] res=0.0% icm=98.0% greedy=96.0% subset=0.0% | res-icm=-98.0pp CI[-99.5,-96.0] McNemar p=1.99e-59 | iters res=4.0
+- [real_raw|N=500] res=0.0% icm=96.5% greedy=94.5% subset=0.0% | res-icm=-96.5pp CI[-99.0,-94.0] McNemar p=1.59e-58 | iters res=4.0
+- [real_iso|N=50] res=29.5% icm=9.5% greedy=8.0% subset=1.0% | res-icm=+20.0pp CI[+13.0,+27.0] McNemar p=1.62e-07 | iters res=11.8
+- [real_iso|N=100] res=3.5% icm=2.0% greedy=1.5% subset=0.5% | res-icm=+1.5pp CI[-1.5,+5.0] McNemar p=5.49e-01 | iters res=12.8
+- [real_iso|N=200] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=14.2
+- [real_iso|N=500] res=0.0% icm=0.0% greedy=0.0% subset=0.0% | res-icm=+0.0pp CI[+0.0,+0.0] McNemar p=1.00e+00 | iters res=13.1
+- **VERDICT (computed vs pre-registered gate): IMPLEMENTATION SUSPECT (ideal N=100 below 90%) -- debug before verdict**
+
+## Test 12 -- Anisotropy vs factorization (real embeddings)
+- Question: does embedding anisotropy ENABLE greedy 3-factor FHRR factorization, and does All-but-the-Top destroy it?
+- Predictions registered before running: P1 monotone fall with n_pc; P2 tracks mean|cos|; P3 greedy within 5pp of ICM; P4 resonator flat.
+- Controls: C1 distinct_frac, C2 top1-top2 margin, C3 selected-pair cosine; matched-resource baselines table_bytes (3N of N^3 composites at equal bytes) and enum_flops (ICM's FLOP budget).
+- [npc=0|N=50 |cos|=0.433] grd=100.0% icm=100.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.531 selcos=0.420 it=1.0
+- [npc=0|N=100 |cos|=0.433] grd=100.0% icm=100.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.519 selcos=0.419 it=1.0
+- [npc=1|N=50 |cos|=0.048] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.811 selcos=0.039 it=4.9
+- [npc=1|N=100 |cos|=0.048] grd=0.0% icm=0.0% res=37.5% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.778 selcos=0.042 it=4.5
+- [npc=5|N=50 |cos|=0.047] grd=0.0% icm=0.0% res=25.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.833 selcos=0.050 it=4.4
+- [npc=5|N=100 |cos|=0.047] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.802 selcos=0.052 it=4.4
+- **VERDICT (computed): CONFIRMED -- anisotropy enables greedy factorization; isotropization destroys it. ICM beats both matched-resource baselines by >10pp at: npc=0|N=50, npc=0|N=100. P1=True P3=True P4=True**
+
+## Test 12 -- Anisotropy vs factorization (real embeddings)
+- Question: does embedding anisotropy ENABLE greedy 3-factor FHRR factorization, and does All-but-the-Top destroy it?
+- Predictions registered before running: P1 monotone fall with n_pc; P2 tracks mean|cos|; P3 greedy within 5pp of ICM; P4 resonator flat.
+- Controls: C1 distinct_frac, C2 top1-top2 margin, C3 selected-pair cosine; matched-resource baselines table_bytes (3N of N^3 composites at equal bytes) and enum_flops (ICM's FLOP budget).
+- [npc=0|N=50 |cos|=0.433] grd=100.0% icm=100.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.530 selcos=0.417 it=1.0
+- [npc=0|N=100 |cos|=0.433] grd=95.0% icm=100.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.496 selcos=0.431 it=1.1
+- [npc=0|N=200 |cos|=0.433] grd=100.0% icm=100.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.461 selcos=0.448 it=1.0
+- [npc=0|N=500 |cos|=0.433] grd=100.0% icm=100.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.416 selcos=0.434 it=1.0
+- [npc=1|N=50 |cos|=0.048] grd=2.5% icm=5.0% res=10.0% | tbl=0.0% enum=0.0% | distinct=0.97 margin=0.797 selcos=0.045 it=4.5
+- [npc=1|N=100 |cos|=0.048] grd=0.0% icm=0.0% res=5.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.787 selcos=0.047 it=4.6
+- [npc=1|N=200 |cos|=0.048] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.718 selcos=0.048 it=4.5
+- [npc=1|N=500 |cos|=0.048] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.649 selcos=0.048 it=4.5
+- [npc=2|N=50 |cos|=0.048] grd=10.0% icm=10.0% res=27.5% | tbl=0.0% enum=2.5% | distinct=1.00 margin=0.815 selcos=0.041 it=4.1
+- [npc=2|N=100 |cos|=0.048] grd=2.5% icm=5.0% res=2.5% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.766 selcos=0.048 it=4.5
+- [npc=2|N=200 |cos|=0.048] grd=0.0% icm=2.5% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.730 selcos=0.047 it=4.6
+- [npc=2|N=500 |cos|=0.048] grd=2.5% icm=2.5% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.645 selcos=0.044 it=4.5
+- [npc=5|N=50 |cos|=0.047] grd=0.0% icm=0.0% res=22.5% | tbl=0.0% enum=2.5% | distinct=1.00 margin=0.815 selcos=0.040 it=4.5
+- [npc=5|N=100 |cos|=0.047] grd=2.5% icm=5.0% res=2.5% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.795 selcos=0.050 it=4.5
+- [npc=5|N=200 |cos|=0.047] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.708 selcos=0.048 it=4.7
+- [npc=5|N=500 |cos|=0.047] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.664 selcos=0.045 it=4.7
+- [npc=10|N=50 |cos|=0.046] grd=2.5% icm=5.0% res=25.0% | tbl=0.0% enum=2.5% | distinct=1.00 margin=0.842 selcos=0.048 it=4.4
+- [npc=10|N=100 |cos|=0.046] grd=0.0% icm=0.0% res=2.5% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.780 selcos=0.049 it=4.7
+- [npc=10|N=200 |cos|=0.046] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.749 selcos=0.043 it=4.6
+- [npc=10|N=500 |cos|=0.046] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.674 selcos=0.039 it=4.8
+- [npc=20|N=50 |cos|=0.046] grd=2.5% icm=2.5% res=27.5% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.833 selcos=0.044 it=4.5
+- [npc=20|N=100 |cos|=0.046] grd=0.0% icm=0.0% res=7.5% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.813 selcos=0.042 it=4.7
+- [npc=20|N=200 |cos|=0.046] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.777 selcos=0.054 it=4.8
+- [npc=20|N=500 |cos|=0.046] grd=0.0% icm=0.0% res=0.0% | tbl=0.0% enum=0.0% | distinct=1.00 margin=0.644 selcos=0.040 it=4.7
+- **VERDICT (computed): CONFIRMED -- anisotropy enables greedy factorization; isotropization destroys it. ICM beats both matched-resource baselines by >10pp at: npc=0|N=50, npc=0|N=100, npc=0|N=200, npc=0|N=500. P1=True P3=True P4=True**
+
+## Test 13 -- Superposition capacity under anisotropy
+- Decides whether Test 12's carrier mechanism survives the operation SAGE actually performs: querying a memory of K superposed facts.
+- PRIMARY metric: cued retrieval (object | subject, relation). SECONDARY: uncued full-triple recovery. Chance levels reported.
+- Predictions registered before running: P1 accuracy falls with K; P2 (CRUX) anisotropy HURTS superposition, reversing Test 12; P3 overlap < disjoint; P4 matched-bytes table beats FHRR at every K.
+- [npc=0|disjoint|N=200|K=1 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=100.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.447 distinct=1.00
+- [npc=0|disjoint|N=200|K=3 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=90.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.380 distinct=1.00
+- [npc=0|disjoint|N=200|K=8 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=20.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.205 distinct=1.00
+- [npc=0|disjoint|N=200|K=20 |cos|=0.433] cued=80.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.045 distinct=1.00
+- [npc=0|disjoint|N=200|K=32 |cos|=0.433] cued=30.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.016 distinct=1.00
+- [npc=0|overlap|N=200|K=1 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=40.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.497 distinct=1.00
+- [npc=0|overlap|N=200|K=3 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=40.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.364 distinct=1.00
+- [npc=0|overlap|N=200|K=8 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=20.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.172 distinct=1.00
+- [npc=0|overlap|N=200|K=20 |cos|=0.433] cued=80.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.056 distinct=1.00
+- [npc=0|overlap|N=200|K=32 |cos|=0.433] cued=30.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.028 distinct=1.00
+- [npc=1|disjoint|N=200|K=1 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.744 distinct=1.00
+- [npc=1|disjoint|N=200|K=3 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.717 distinct=1.00
+- [npc=1|disjoint|N=200|K=8 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.611 distinct=1.00
+- [npc=1|disjoint|N=200|K=20 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.493 distinct=1.00
+- [npc=1|disjoint|N=200|K=32 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.356 distinct=1.00
+- [npc=1|overlap|N=200|K=1 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.701 distinct=1.00
+- [npc=1|overlap|N=200|K=3 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.665 distinct=1.00
+- [npc=1|overlap|N=200|K=8 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=10.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.625 distinct=1.00
+- [npc=1|overlap|N=200|K=20 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.508 distinct=1.00
+- [npc=1|overlap|N=200|K=32 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.433 distinct=1.00
+- **VERDICT (computed): REACHES WALL -- cued retrieval >=70% at K>=32. ONLY the ISOTROPIC condition reaches it (npc=1|disjoint|N=200|K=32, npc=1|overlap|N=200|K=32). The Test 12 carrier mechanism does NOT survive superposition: anisotropy helps single-composite factorization and hurts memory capacity. These are opposing regimes.  || P1=True P2(crux, iso>raw)=True [raw_wins=0 iso_wins=4 ties=6] P3=False P4=True**
+
+## Test 13 -- Superposition capacity under anisotropy
+- Decides whether Test 12's carrier mechanism survives the operation SAGE actually performs: querying a memory of K superposed facts.
+- PRIMARY metric: cued retrieval (object | subject, relation). SECONDARY: uncued full-triple recovery. Chance levels reported.
+- Predictions registered before running: P1 accuracy falls with K; P2 (CRUX) anisotropy HURTS superposition, reversing Test 12; P3 overlap < disjoint; P4 matched-bytes table beats FHRR at every K.
+- [npc=0|disjoint|N=200|K=1 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=100.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.455 distinct=1.00
+- [npc=0|disjoint|N=200|K=2 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=100.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.411 distinct=1.00
+- [npc=0|disjoint|N=200|K=3 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=90.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.365 distinct=1.00
+- [npc=0|disjoint|N=200|K=5 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=70.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.294 distinct=1.00
+- [npc=0|disjoint|N=200|K=8 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=56.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.190 distinct=1.00
+- [npc=0|disjoint|N=200|K=12 |cos|=0.433] cued=98.3% (chance 0.50%) uncued=20.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.128 distinct=0.98
+- [npc=0|disjoint|N=200|K=20 |cos|=0.433] cued=71.7% (chance 0.50%) uncued=3.3% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.055 distinct=0.93
+- [npc=0|disjoint|N=200|K=32 |cos|=0.433] cued=36.7% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.029 distinct=0.93
+- [npc=0|disjoint|N=200|K=50 |cos|=0.433] cued=18.3% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.027 distinct=0.83
+- [npc=0|disjoint|N=500|K=1 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=93.3% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.436 distinct=1.00
+- [npc=0|disjoint|N=500|K=2 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=91.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.363 distinct=1.00
+- [npc=0|disjoint|N=500|K=3 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=71.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.315 distinct=1.00
+- [npc=0|disjoint|N=500|K=5 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=46.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.261 distinct=1.00
+- [npc=0|disjoint|N=500|K=8 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=23.3% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.177 distinct=1.00
+- [npc=0|disjoint|N=500|K=12 |cos|=0.433] cued=95.0% (chance 0.20%) uncued=10.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.108 distinct=1.00
+- [npc=0|disjoint|N=500|K=20 |cos|=0.433] cued=66.7% (chance 0.20%) uncued=1.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.038 distinct=0.97
+- [npc=0|disjoint|N=500|K=32 |cos|=0.433] cued=21.7% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.017 distinct=0.98
+- [npc=0|disjoint|N=500|K=50 |cos|=0.433] cued=5.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.015 distinct=0.75
+- [npc=0|overlap|N=200|K=1 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=18.3% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.460 distinct=1.00
+- [npc=0|overlap|N=200|K=2 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=20.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.410 distinct=1.00
+- [npc=0|overlap|N=200|K=3 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=15.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.361 distinct=1.00
+- [npc=0|overlap|N=200|K=5 |cos|=0.433] cued=100.0% (chance 0.50%) uncued=26.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.271 distinct=1.00
+- [npc=0|overlap|N=200|K=8 |cos|=0.433] cued=98.3% (chance 0.50%) uncued=10.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.173 distinct=1.00
+- [npc=0|overlap|N=200|K=12 |cos|=0.433] cued=98.3% (chance 0.50%) uncued=8.3% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.119 distinct=1.00
+- [npc=0|overlap|N=200|K=20 |cos|=0.433] cued=70.0% (chance 0.50%) uncued=3.3% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.058 distinct=1.00
+- [npc=0|overlap|N=200|K=32 |cos|=0.433] cued=40.0% (chance 0.50%) uncued=1.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.023 distinct=0.92
+- [npc=0|overlap|N=200|K=50 |cos|=0.433] cued=10.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.018 distinct=0.98
+- [npc=0|overlap|N=500|K=1 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=18.3% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.416 distinct=1.00
+- [npc=0|overlap|N=500|K=2 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=20.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.389 distinct=1.00
+- [npc=0|overlap|N=500|K=3 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=15.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.303 distinct=1.00
+- [npc=0|overlap|N=500|K=5 |cos|=0.433] cued=98.3% (chance 0.20%) uncued=15.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.237 distinct=1.00
+- [npc=0|overlap|N=500|K=8 |cos|=0.433] cued=100.0% (chance 0.20%) uncued=10.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.157 distinct=1.00
+- [npc=0|overlap|N=500|K=12 |cos|=0.433] cued=96.7% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.105 distinct=1.00
+- [npc=0|overlap|N=500|K=20 |cos|=0.433] cued=63.3% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.042 distinct=1.00
+- [npc=0|overlap|N=500|K=32 |cos|=0.433] cued=21.7% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.023 distinct=1.00
+- [npc=0|overlap|N=500|K=50 |cos|=0.433] cued=1.7% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.018 distinct=0.97
+- [npc=1|disjoint|N=200|K=1 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.737 distinct=1.00
+- [npc=1|disjoint|N=200|K=2 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.723 distinct=1.00
+- [npc=1|disjoint|N=200|K=3 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=1.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.711 distinct=1.00
+- [npc=1|disjoint|N=200|K=5 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=1.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.678 distinct=1.00
+- [npc=1|disjoint|N=200|K=8 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=5.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.624 distinct=1.00
+- [npc=1|disjoint|N=200|K=12 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=1.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.609 distinct=1.00
+- [npc=1|disjoint|N=200|K=20 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.514 distinct=1.00
+- [npc=1|disjoint|N=200|K=32 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.384 distinct=1.00
+- [npc=1|disjoint|N=200|K=50 |cos|=0.048] cued=85.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.282 distinct=1.00
+- [npc=1|disjoint|N=500|K=1 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.663 distinct=1.00
+- [npc=1|disjoint|N=500|K=2 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.608 distinct=1.00
+- [npc=1|disjoint|N=500|K=3 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=1.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.654 distinct=1.00
+- [npc=1|disjoint|N=500|K=5 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.595 distinct=1.00
+- [npc=1|disjoint|N=500|K=8 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.579 distinct=1.00
+- [npc=1|disjoint|N=500|K=12 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.526 distinct=1.00
+- [npc=1|disjoint|N=500|K=20 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.441 distinct=1.00
+- [npc=1|disjoint|N=500|K=32 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.318 distinct=1.00
+- [npc=1|disjoint|N=500|K=50 |cos|=0.048] cued=78.3% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.226 distinct=1.00
+- [npc=1|overlap|N=200|K=1 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=1.7% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.744 distinct=1.00
+- [npc=1|overlap|N=200|K=2 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.692 distinct=1.00
+- [npc=1|overlap|N=200|K=3 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.706 distinct=1.00
+- [npc=1|overlap|N=200|K=5 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.666 distinct=1.00
+- [npc=1|overlap|N=200|K=8 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.659 distinct=1.00
+- [npc=1|overlap|N=200|K=12 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.606 distinct=1.00
+- [npc=1|overlap|N=200|K=20 |cos|=0.048] cued=100.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.508 distinct=1.00
+- [npc=1|overlap|N=200|K=32 |cos|=0.048] cued=91.7% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.386 distinct=1.00
+- [npc=1|overlap|N=200|K=50 |cos|=0.048] cued=90.0% (chance 0.50%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.291 distinct=1.00
+- [npc=1|overlap|N=500|K=1 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.673 distinct=1.00
+- [npc=1|overlap|N=500|K=2 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.592 distinct=1.00
+- [npc=1|overlap|N=500|K=3 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.620 distinct=1.00
+- [npc=1|overlap|N=500|K=5 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.603 distinct=1.00
+- [npc=1|overlap|N=500|K=8 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.561 distinct=1.00
+- [npc=1|overlap|N=500|K=12 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.512 distinct=1.00
+- [npc=1|overlap|N=500|K=20 |cos|=0.048] cued=100.0% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.394 distinct=1.00
+- [npc=1|overlap|N=500|K=32 |cos|=0.048] cued=98.3% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.321 distinct=1.00
+- [npc=1|overlap|N=500|K=50 |cos|=0.048] cued=78.3% (chance 0.20%) uncued=0.0% | tbl_bytes=100.0% (cap 2048 facts) | margin=0.221 distinct=1.00
+- **VERDICT (computed): REACHES WALL -- cued retrieval >=70% at K>=32. ONLY the ISOTROPIC condition reaches it (npc=1|disjoint|N=200|K=32, npc=1|disjoint|N=200|K=50, npc=1|disjoint|N=500|K=32, npc=1|disjoint|N=500|K=50, npc=1|overlap|N=200|K=32, npc=1|overlap|N=200|K=50, npc=1|overlap|N=500|K=32, npc=1|overlap|N=500|K=50). The Test 12 carrier mechanism does NOT survive superposition: anisotropy helps single-composite factorization and hurts memory capacity. These are opposing regimes.  || P1=True P2(crux, iso>raw)=True [raw_wins=0 iso_wins=12 ties=24] P3=True P4=True**
+
+## Test 14 -- Partial anisotropy alpha sweep
+- Tests 12 and 13 only sampled the endpoints (n_pc=0 vs 1), which is a cliff: one PC carries nearly all anisotropy (|cos| 0.433 -> 0.048). This sweeps the common component by a scale factor alpha instead of removing it.
+- Question: does an alpha exist where factorization AND cued memory at K=32 are both >=70%? P4 deliberately UNREGISTERED so neither outcome can be claimed as expected.
+- [alpha=0.00 |cos|=0.048] factorization=0.0% | cued@K8=100.0% cued@K32=100.0% | min(fact,K32)=0.0%
+- [alpha=0.20 |cos|=0.052] factorization=8.3% | cued@K8=100.0% cued@K32=100.0% | min(fact,K32)=8.3%
+- [alpha=0.50 |cos|=0.162] factorization=75.0% | cued@K8=100.0% cued@K32=100.0% | min(fact,K32)=75.0%
+- [alpha=1.00 |cos|=0.433] factorization=100.0% | cued@K8=100.0% cued@K32=58.3% | min(fact,K32)=58.3%
+- **VERDICT (computed): SWEET SPOT FOUND -- the trade-off is TUNABLE. Both metrics >=70% at: alpha=0.50 (fact 0.75 / cued 1.00, |cos| 0.162). SAGE gains one preprocessing knob instead of an either/or.  || P1=True P2=True P3=True**
+
+## Test 14 -- Partial anisotropy alpha sweep
+- Tests 12 and 13 only sampled the endpoints (n_pc=0 vs 1), which is a cliff: one PC carries nearly all anisotropy (|cos| 0.433 -> 0.048). This sweeps the common component by a scale factor alpha instead of removing it.
+- Question: does an alpha exist where factorization AND cued memory at K=32 are both >=70%? P4 deliberately UNREGISTERED so neither outcome can be claimed as expected.
+- [alpha=0.00 |cos|=0.048] factorization=0.0% | cued@K8=100.0% cued@K32=100.0% | min(fact,K32)=0.0%
+- [alpha=0.20 |cos|=0.052] factorization=8.3% | cued@K8=100.0% cued@K32=100.0% | min(fact,K32)=8.3%
+- [alpha=0.50 |cos|=0.162] factorization=75.0% | cued@K8=100.0% cued@K32=100.0% | min(fact,K32)=75.0%
+- [alpha=1.00 |cos|=0.433] factorization=100.0% | cued@K8=100.0% cued@K32=58.3% | min(fact,K32)=58.3%
+- **VERDICT (computed): SWEET SPOT FOUND -- the trade-off is TUNABLE. Both metrics >=70% at: alpha=0.50 (fact 0.75 / cued 1.00, |cos| 0.162). SAGE gains one preprocessing knob instead of an either/or.  || P1=True P2=True P3=True**
+
+## Test 14 -- Partial anisotropy alpha sweep
+- Tests 12 and 13 only sampled the endpoints (n_pc=0 vs 1), which is a cliff: one PC carries nearly all anisotropy (|cos| 0.433 -> 0.048). This sweeps the common component by a scale factor alpha instead of removing it.
+- Question: does an alpha exist where factorization AND cued memory at K=32 are both >=70%? P4 deliberately UNREGISTERED so neither outcome can be claimed as expected.
+- [alpha=0.00 |cos|=0.048] factorization=0.0% | cued@K8=100.0% cued@K20=100.0% cued@K32=95.6% | min(fact,K32)=0.0%
+- [alpha=0.05 |cos|=0.048] factorization=2.2% | cued@K8=100.0% cued@K20=100.0% cued@K32=98.9% | min(fact,K32)=2.2%
+- [alpha=0.10 |cos|=0.048] factorization=0.0% | cued@K8=100.0% cued@K20=100.0% cued@K32=96.7% | min(fact,K32)=0.0%
+- [alpha=0.15 |cos|=0.049] factorization=2.2% | cued@K8=100.0% cued@K20=100.0% cued@K32=98.9% | min(fact,K32)=2.2%
+- [alpha=0.20 |cos|=0.053] factorization=2.2% | cued@K8=100.0% cued@K20=100.0% cued@K32=97.8% | min(fact,K32)=2.2%
+- [alpha=0.30 |cos|=0.073] factorization=14.4% | cued@K8=100.0% cued@K20=100.0% cued@K32=97.8% | min(fact,K32)=14.4%
+- [alpha=0.40 |cos|=0.110] factorization=28.9% | cued@K8=100.0% cued@K20=100.0% cued@K32=96.7% | min(fact,K32)=28.9%
+- [alpha=0.50 |cos|=0.163] factorization=63.3% | cued@K8=100.0% cued@K20=100.0% cued@K32=94.4% | min(fact,K32)=63.3%
+- [alpha=0.60 |cos|=0.219] factorization=83.3% | cued@K8=100.0% cued@K20=97.8% cued@K32=84.4% | min(fact,K32)=83.3%
+- [alpha=0.80 |cos|=0.328] factorization=93.3% | cued@K8=100.0% cued@K20=90.0% cued@K32=55.6% | min(fact,K32)=55.6%
+- [alpha=1.00 |cos|=0.433] factorization=97.8% | cued@K8=100.0% cued@K20=64.4% cued@K32=31.1% | min(fact,K32)=31.1%
+- **VERDICT (computed): SWEET SPOT FOUND -- the trade-off is TUNABLE. Both metrics >=70% at: alpha=0.60 (fact 0.83 / cued 0.84, |cos| 0.219). SAGE gains one preprocessing knob instead of an either/or.  || P1=True P2=True P3=True**
+
+## Test 15 -- Held-out validation of the alpha optimum
+- Addresses three weaknesses in Test 14: in-sample alpha selection, coarse grid across the cliff, and no uncertainty on the optimum.
+- Protocol: disjoint FIT/HELD split; mean + top-1 PC learned on FIT ONLY and applied to both; paired design (identical index selections across alphas); 2000-resample bootstrap on alpha*.
+- Criteria registered before running: S1 transfer (HELD >=70% on both at alpha*_FIT); S2 |alpha*_FIT - alpha*_HELD| <= 0.10; S3 bootstrap CI span <= 0.20.
+- [FIT alpha=0.40 |cos|=0.111] fact=62.5% cued@K32=100.0% min=62.5%
+- [FIT alpha=0.55 |cos|=0.190] fact=91.7% cued@K32=100.0% min=91.7%
+- [FIT alpha=0.70 |cos|=0.277] fact=100.0% cued@K32=87.5% min=87.5%
+- [FIT alpha=1.00 |cos|=0.433] fact=100.0% cued@K32=41.7% min=41.7%
+- [HELD alpha=0.40 |cos|=0.112] fact=33.3% cued@K32=91.7% min=33.3%
+- [HELD alpha=0.55 |cos|=0.191] fact=75.0% cued@K32=83.3% min=75.0%
+- [HELD alpha=0.70 |cos|=0.274] fact=95.8% cued@K32=62.5% min=62.5%
+- [HELD alpha=1.00 |cos|=0.433] fact=100.0% cued@K32=41.7% min=41.7%
+- **VERDICT (computed): VALIDATED -- alpha* transfers. FIT alpha*=0.55 -> HELD fact 0.750 / cued 0.833; HELD alpha*=0.55; bootstrap 95% CI [0.55, 0.70]. Report the optimum as alpha ~ 0.55.  || S1=True S2=True S3=True**
+
+## Test 15 -- Held-out validation of the alpha optimum
+- Addresses three weaknesses in Test 14: in-sample alpha selection, coarse grid across the cliff, and no uncertainty on the optimum.
+- Protocol: disjoint FIT/HELD split; mean + top-1 PC learned on FIT ONLY and applied to both; paired design (identical index selections across alphas); 2000-resample bootstrap on alpha*.
+- Criteria registered before running: S1 transfer (HELD >=70% on both at alpha*_FIT); S2 |alpha*_FIT - alpha*_HELD| <= 0.10; S3 bootstrap CI span <= 0.20.
+- [FIT alpha=0.30 |cos|=0.072] fact=19.2% cued@K32=96.7% min=19.2%
+- [FIT alpha=0.40 |cos|=0.112] fact=43.3% cued@K32=94.2% min=43.3%
+- [FIT alpha=0.45 |cos|=0.139] fact=56.7% cued@K32=93.3% min=56.7%
+- [FIT alpha=0.50 |cos|=0.163] fact=65.8% cued@K32=90.0% min=65.8%
+- [FIT alpha=0.55 |cos|=0.195] fact=75.8% cued@K32=87.5% min=75.8%
+- [FIT alpha=0.60 |cos|=0.220] fact=85.0% cued@K32=85.0% min=85.0%
+- [FIT alpha=0.65 |cos|=0.248] fact=92.5% cued@K32=83.3% min=83.3%
+- [FIT alpha=0.70 |cos|=0.277] fact=95.8% cued@K32=78.3% min=78.3%
+- [FIT alpha=0.75 |cos|=0.308] fact=99.2% cued@K32=73.3% min=73.3%
+- [FIT alpha=0.85 |cos|=0.359] fact=98.3% cued@K32=60.0% min=60.0%
+- [FIT alpha=1.00 |cos|=0.433] fact=98.3% cued@K32=42.5% min=42.5%
+- [HELD alpha=0.30 |cos|=0.072] fact=15.8% cued@K32=97.5% min=15.8%
+- [HELD alpha=0.40 |cos|=0.112] fact=35.0% cued@K32=95.0% min=35.0%
+- [HELD alpha=0.45 |cos|=0.136] fact=55.8% cued@K32=93.3% min=55.8%
+- [HELD alpha=0.50 |cos|=0.164] fact=68.3% cued@K32=92.5% min=68.3%
+- [HELD alpha=0.55 |cos|=0.188] fact=83.3% cued@K32=90.8% min=83.3%
+- [HELD alpha=0.60 |cos|=0.216] fact=89.2% cued@K32=87.5% min=87.5%
+- [HELD alpha=0.65 |cos|=0.246] fact=91.7% cued@K32=80.0% min=80.0%
+- [HELD alpha=0.70 |cos|=0.274] fact=98.3% cued@K32=75.8% min=75.8%
+- [HELD alpha=0.75 |cos|=0.301] fact=100.0% cued@K32=64.2% min=64.2%
+- [HELD alpha=0.85 |cos|=0.359] fact=100.0% cued@K32=55.0% min=55.0%
+- [HELD alpha=1.00 |cos|=0.437] fact=100.0% cued@K32=43.3% min=43.3%
+- **VERDICT (computed): VALIDATED -- alpha* transfers. FIT alpha*=0.60 -> HELD fact 0.892 / cued 0.875; HELD alpha*=0.60; bootstrap 95% CI [0.55, 0.60]. Report the optimum as alpha ~ 0.60.  || S1=True S2=True S3=True**
+
+
+## Test 16 - Coupled-Wave Substrate (cube vs sphere)
+
+**NO-GO (propagation) - even the ORACLE graph gains only +0.0pp. Fixed coupling buys nothing over cosine at any graph. Wave propagation closed permanently.**
+
+[NOTE 2026-11-30] The ORACLE graph is a best-case condition, not a power check: it shows even a clean true-kNN graph adds nothing, but no condition fed in coupling information that the cosine scores lack, so instrument sensitivity was not demonstrated separately.
+
+```
+CUBE   WAVE      sigma=4.22  tau*=0.5  cosine= 91.5%  best= 91.5%  gap= +0.0pp CI[-1.5,+1.5]  shuf= +0.7pp  [no]
+CUBE   WAVE      sigma=5.10  tau*=0.4  cosine= 69.8%  best= 68.8%  gap= -1.0pp CI[-2.7,+0.5]  shuf= +0.5pp  [no]
+CUBE   WAVE      sigma=5.96  tau*=0.0  cosine= 52.0%  best= 52.0%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.2pp  [no]
+CUBE   WAVE      sigma=7.24  tau*=0.5  cosine= 32.8%  best= 32.2%  gap= -0.5pp CI[-2.2,+1.0]  shuf= +0.3pp  [no]
+CUBE   DIFFUSION sigma=4.22  tau*=0.0  cosine= 91.5%  best= 91.5%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.7pp  [no]
+CUBE   DIFFUSION sigma=5.10  tau*=0.2  cosine= 69.8%  best= 69.2%  gap= -0.5pp CI[-2.5,+1.5]  shuf= +0.0pp  [no]
+CUBE   DIFFUSION sigma=5.96  tau*=0.0  cosine= 52.0%  best= 52.0%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.0pp  [no]
+CUBE   DIFFUSION sigma=7.24  tau*=0.0  cosine= 32.8%  best= 32.8%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.0pp  [no]
+SPHERE WAVE      sigma=4.22  tau*=0.0  cosine= 91.5%  best= 91.5%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.7pp  [no]
+SPHERE WAVE      sigma=5.10  tau*=0.0  cosine= 69.8%  best= 69.8%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.5pp  [no]
+SPHERE WAVE      sigma=5.96  tau*=0.0  cosine= 52.0%  best= 52.0%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.2pp  [no]
+SPHERE WAVE      sigma=7.24  tau*=0.6  cosine= 32.8%  best= 32.0%  gap= -0.8pp CI[-2.8,+1.3]  shuf= +0.3pp  [no]
+SPHERE DIFFUSION sigma=4.22  tau*=0.0  cosine= 91.5%  best= 91.5%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.7pp  [no]
+SPHERE DIFFUSION sigma=5.10  tau*=0.0  cosine= 69.8%  best= 69.8%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.0pp  [no]
+SPHERE DIFFUSION sigma=5.96  tau*=0.0  cosine= 52.0%  best= 52.0%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.0pp  [no]
+SPHERE DIFFUSION sigma=7.24  tau*=0.2  cosine= 32.8%  best= 32.2%  gap= -0.5pp CI[-2.5,+1.5]  shuf= +0.0pp  [no]
+ORACLE WAVE      sigma=4.22  tau*=0.0  cosine= 91.5%  best= 91.5%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.7pp  [no]
+ORACLE WAVE      sigma=5.10  tau*=0.4  cosine= 69.8%  best= 68.5%  gap= -1.2pp CI[-3.3,+0.7]  shuf= +0.5pp  [no]
+ORACLE WAVE      sigma=5.96  tau*=0.3  cosine= 52.0%  best= 51.2%  gap= -0.8pp CI[-2.0,+0.3]  shuf= +0.2pp  [no]
+ORACLE WAVE      sigma=7.24  tau*=0.0  cosine= 32.8%  best= 32.8%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.3pp  [no]
+ORACLE DIFFUSION sigma=4.22  tau*=0.0  cosine= 91.5%  best= 91.5%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.7pp  [no]
+ORACLE DIFFUSION sigma=5.10  tau*=0.1  cosine= 69.8%  best= 67.5%  gap= -2.2pp CI[-4.5,+0.0]  shuf= +0.0pp  [no]
+ORACLE DIFFUSION sigma=5.96  tau*=0.0  cosine= 52.0%  best= 52.0%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.0pp  [no]
+ORACLE DIFFUSION sigma=7.24  tau*=0.0  cosine= 32.8%  best= 32.8%  gap= +0.0pp CI[+0.0,+0.0]  shuf= +0.0pp  [no]
+```
+
+## Corrections and record audit (2026-11-30)
+
+- Audit of this file, findings_substrates.md and the v2 drafts against the result JSONs and code. In-place corrections are marked [CORRECTED 2026-11-30], [ADDED 2026-11-30] or [NOTE 2026-11-30]. Pre-edit copies: _backup_2026-11-30/.
+- Kill-shot B: '-990.0 pp' was a placeholder (best_sig_margin initialised to -9.9 and printed x100). Verdict unchanged: no significant cell, best raw margin +0.7 pp.
+- Digits forgetting benchmark: 'SAGE more robust' on order-std reversed; SGD-MLP's low spread is collapse, not robustness.
+- LLM-memory frame: the 'exponential capacity at equal bytes' claim is withdrawn here and in PAPERS/sage_arxiv_v2_full.md and PAPERS/sage_v2_honest_revision.md.
+- Agent memory: budget-below-keys cells added; SAGE-flat accuracy = B/500.
+- Test 16: the ORACLE is a best-case control, not a power check.
+- NOT RUN: the pre-registered substrate experiments C1, M1 (including its RanPAC arm) and S1 from 2026-09-20 never reached this project and have no results. Continual-learning claims still lack RanPAC, SimpleCIL, FeCAM, KLDA and analytic-learning (recursive least squares) baselines.
+- SYNTHETIC ONLY, not evidence: SAGESequenceCube v5 (100% = 12 of 12 transitions on random 64-D vectors; rollout via an explicit dictionary) and Test 7 / Force 6 (synthetic 64-D concepts).
+- EXP-D2 (run 2026-09-28) had never been logged; entry added to findings_substrates.md.

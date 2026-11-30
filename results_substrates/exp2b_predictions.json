@@ -1,0 +1,115 @@
+{
+  "experiment": "EXP2b predictions (Phase 1)",
+  "written_utc": "2026-09-28T15:14:20Z",
+  "quick": false,
+  "rule": {
+    "T_target": 0.47,
+    "scan": [
+      0.0,
+      2.0,
+      0.01
+    ],
+    "basis": "mean + top-1 PC on FIT half",
+    "uses": "FIT half only"
+  },
+  "vocab_size": 3000,
+  "nomic_cache": "C:\\Users\\iveli\\Desktop\\birkbeck\\new architecture\\SPHERE\\sage_sphere\\data\\embeddings_cache.npz",
+  "predictions": {
+    "gte-base": {
+      "alpha_hat": 0.2914,
+      "flag": null,
+      "mean_norm_raw_fit": 0.8739285730489469,
+      "mean_norm_min_fit": 0.003070051847769403,
+      "mean_norm_max_fit": 0.9605767649327688,
+      "counted": true
+    },
+    "arctic-m": {
+      "alpha_hat": 0.159,
+      "flag": null,
+      "mean_norm_raw_fit": 0.9456295091198496,
+      "mean_norm_min_fit": 0.019872584900325594,
+      "mean_norm_max_fit": 0.9791946182099761,
+      "counted": true
+    },
+    "distilroberta": {
+      "alpha_hat": 1.0986,
+      "flag": null,
+      "mean_norm_raw_fit": 0.4374633399115981,
+      "mean_norm_min_fit": 0.002866666372727599,
+      "mean_norm_max_fit": 0.6808237632702815,
+      "counted": true
+    },
+    "mqa-mpnet": {
+      "alpha_hat": 0.7088,
+      "flag": null,
+      "mean_norm_raw_fit": 0.5973009663071038,
+      "mean_norm_min_fit": 0.004391150484226336,
+      "mean_norm_max_fit": 0.819494253606739,
+      "counted": true
+    },
+    "tas-b": {
+      "alpha_hat": 0.3778,
+      "flag": null,
+      "mean_norm_raw_fit": 0.8095082306831834,
+      "mean_norm_min_fit": 0.010239105134294983,
+      "mean_norm_max_fit": 0.9357259076510132,
+      "counted": true
+    },
+    "m-e5-base": {
+      "alpha_hat": 0.2338,
+      "flag": null,
+      "mean_norm_raw_fit": 0.911850260571369,
+      "mean_norm_min_fit": 0.008092044148251085,
+      "mean_norm_max_fit": 0.9728635290167417,
+      "counted": true
+    },
+    "nomic": {
+      "alpha_hat": 0.6004,
+      "flag": null,
+      "mean_norm_raw_fit": 0.6598052911878681,
+      "mean_norm_min_fit": 0.0037320726517123246,
+      "mean_norm_max_fit": 0.8615973092216483,
+      "counted": false
+    },
+    "bge-base": {
+      "alpha_hat": 0.4953,
+      "flag": null,
+      "mean_norm_raw_fit": 0.7244956227963857,
+      "mean_norm_min_fit": 0.0040629063497072335,
+      "mean_norm_max_fit": 0.892622207594587,
+      "counted": false
+    },
+    "e5-base": {
+      "alpha_hat": 0.2527,
+      "flag": null,
+      "mean_norm_raw_fit": 0.8986691901680519,
+      "mean_norm_min_fit": 0.006840436143290957,
+      "mean_norm_max_fit": 0.9675945594536459,
+      "counted": false
+    },
+    "mpnet-base": {
+      "alpha_hat": 1.0567,
+      "flag": null,
+      "mean_norm_raw_fit": 0.45106304705106437,
+      "mean_norm_min_fit": 0.004586664670362149,
+      "mean_norm_max_fit": 0.6897714055674773,
+      "counted": false
+    },
+    "bert-base": {
+      "alpha_hat": 0.2703,
+      "flag": null,
+      "mean_norm_raw_fit": 0.8695887087229119,
+      "mean_norm_min_fit": 0.01904677457138695,
+      "mean_norm_max_fit": 0.9490264973562426,
+      "counted": false
+    },
+    "gpt2": {
+      "alpha_hat": 0.0335,
+      "flag": null,
+      "mean_norm_raw_fit": 0.9931097205925815,
+      "mean_norm_min_fit": 0.08381831201323976,
+      "mean_norm_max_fit": 0.995079578954181,
+      "counted": false
+    }
+  }
+}

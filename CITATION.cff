@@ -5,12 +5,13 @@ abstract: >-
   A weight-free, gradient-free associative memory that stores knowledge as
   embedding vectors at fixed slots, retrieves by cosine similarity, and writes
   with local Hebbian updates. It beats gradient-trained neural networks on
-  catastrophic forgetting and ties simple non-parametric methods (nearest-class-
-  mean, per-class k-means); the 3-D geometry is an addressing/visualization layer,
-  not the computational mechanism.
+  catastrophic forgetting but loses to a storage-matched per-class k-means; the
+  3-D geometry is an addressing/visualization layer, not the computational
+  mechanism. Version 25 adds a calibration rule for FHRR binding on learned
+  embeddings, tested with a sealed out-of-sample prediction.
 type: software
-version: "3.0"
-date-released: 2026-06-19
+version: "25.0"
+date-released: 2026-11-30
 license: MIT
 repository-code: "https://github.com/Ivelin2022/sage"
 keywords:
