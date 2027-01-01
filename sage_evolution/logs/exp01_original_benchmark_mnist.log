@@ -1,0 +1,56 @@
+Fetching MNIST via fetch_openml (cached after first run)...
+MNIST: 20000 train / 4000 test, D=64, 10 classes, 5 tasks (2 classes each).
+Class-incremental: SGD trains 8 epochs/task (learns then forgets), NCM/SAGE single pass. 6 random orderings + 1 adversarial.
+
+SLOT CENSUS (order head = first task = classes [np.int64(5), np.int64(9)]):
+  [SAGE-flat] per-class slots / test-recall:
+    c0: 1s/  61%  c1: 3s/  99%  c2: 0s/   0%  c3: 0s/   0%  c4: 0s/   0%  
+    c5:49s/  98%  c6: 1s/  51%  c7: 1s/  35%  c8: 3s/  48%  c9:42s/  98%  
+    total used slots: 100 / 100
+  [SAGE-pc] per-class slots / test-recall:
+    c0:10s/  96%  c1:10s/ 100%  c2:10s/  85%  c3:10s/  85%  c4:10s/  75%  
+    c5:10s/  80%  c6:10s/  94%  c7:10s/  89%  c8:10s/  80%  c9:10s/  85%  
+    total used slots: 100 / 100
+  McNemar SAGE-pc vs NCM-multi (this ordering, n_test=4000): discordant b(pc>nm)=131 c(nm>pc)=277 -> p=3.98e-13, favors NCM-multi
+
+Storage budgets (bounded-memory comparison): SAGE 100 slots (~10/class) | Replay 200 buffer (~5% of a task's 4000 samples) | NCM 10 means.
+(SAGE ties NCM at ~10x NCM storage; Replay buffer is fixed, not unbounded - both are honest bounded-memory budgets.)
+
+method           final acc first-task acc    order-std
+              (mean+/-std)   (forgetting) (robustness)
+SGD-MLP       19.7 +/-  0.2    0.0 +/-  0.0         0.2
+Replay        83.0 +/-  1.8   77.5 +/-  7.9         1.8
+NCM           79.7 +/-  0.0   79.2 +/- 10.7         0.0
+NCM-multi     90.8 +/-  0.3   91.3 +/-  3.7         0.3
+SAGE-flat     55.4 +/-  6.0   98.2 +/-  1.2         6.0
+SAGE-pc       86.2 +/-  0.4   87.1 +/-  6.7         0.4
+SAGE-grid     18.1 +/-  0.8    0.0 +/-  0.0         0.8
+
+=== Adversarial (strict class-by-class) ordering - the forgetting stress test ===
+method         final acc first-task acc
+SGD-MLP            19.5%           0.0%
+Replay             80.5%          89.2%
+NCM                79.7%          95.9%
+NCM-multi          90.6%          97.4%
+SAGE-flat          66.3%          99.6%
+SAGE-pc            85.7%          98.4%
+SAGE-grid          17.1%           0.0%
+
+========================================================================
+SAGE-flat vs SGD-MLP (naive neural net): final +35.7 pp [WIN +35.7 pp], first-task +98.2 pp, order-std 6.0 vs 0.2
+SAGE-flat vs Replay (neural + buffer): final -27.6 pp [LOSS -27.6 pp]
+SAGE-flat vs NCM (simple no-forget baseline): final -24.3 pp [LOSS -24.3 pp]
+SAGE-flat vs SAGE-grid (does 3-D geometry help?): final +37.3 pp [WIN +37.3 pp]
+------------------------------------------------------------------------
+ALLOCATION TEST -- SAGE-pc (per-class pools) vs SAGE-flat (global eviction): final +30.9 pp [WIN +30.9 pp]  (big WIN => flat collapse WAS slot starvation)
+SAGE-pc vs NCM (single centroid, 10x less storage): final +6.5 pp [WIN +6.5 pp]
+NCM-multi vs NCM (is multi-prototype itself the win?): final +11.1 pp [WIN +11.1 pp]
+*** DECISIVE -- SAGE-pc vs NCM-multi (storage-MATCHED multi-proto baseline): final -4.6 pp [LOSS -4.6 pp] ***
+  TIE => SAGE-pc == a well-built multi-prototype store (no mechanism edge); WIN => SAGE's mechanism genuinely beats k-means/class.
+  SAGE-pc 86.2 | NCM-multi 90.8 | NCM 79.7 | flat 55.4
+  SIGNIFICANCE: NCM-multi beats SAGE-pc on 7/7 orderings (sign-test p=0.016); per-item McNemar printed in the SLOT CENSUS block above.
+========================================================================
+
+Saved: /tmp/claude-0/s/850377403583/scratchpad/orig/results/forgetting_benchmark_mnist.json
+Saved: /tmp/claude-0/s/850377403583/scratchpad/orig/results/forgetting_benchmark_mnist.png
+Appended forgetting-benchmark entry to findings.md

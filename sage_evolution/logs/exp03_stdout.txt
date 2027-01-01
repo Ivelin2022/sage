@@ -1,0 +1,19 @@
+=== exp03_mnist_main === {'time': '2027-01-01 20:07:34 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '0ac93fb6e38ab95c2536ffa1c44e205638ca1ac2', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'caps': '100,200,500', 'dataset': 'mnist', 'attempts': 2000, 'workers': 3, 'tag': ''}
+  done seed 0 cap 100 (142s elapsed): SAGE 0.8718 | KMeans 0.9208 | LVQ1 0.9183 | SAGE+EDDN(a=0.30) 0.9084 | SAGE+Full 0.9024
+  done seed 1 cap 100 (142s elapsed): SAGE 0.8605 | KMeans 0.9238 | LVQ1 0.9199 | SAGE+EDDN(a=0.30) 0.9032 | SAGE+Full 0.8963
+  done seed 2 cap 100 (142s elapsed): SAGE 0.8721 | KMeans 0.9222 | LVQ1 0.9201 | SAGE+EDDN(a=0.30) 0.9063 | SAGE+Full 0.8965
+  done seed 3 cap 100 (284s elapsed): SAGE 0.8670 | KMeans 0.9235 | LVQ1 0.9204 | SAGE+EDDN(a=0.30) 0.9090 | SAGE+Full 0.9072
+  done seed 4 cap 100 (287s elapsed): SAGE 0.8590 | KMeans 0.9226 | LVQ1 0.9203 | SAGE+EDDN(a=0.30) 0.9028 | SAGE+Full 0.9002
+  done seed 5 cap 100 (298s elapsed): SAGE 0.8717 | KMeans 0.9209 | LVQ1 0.9178 | SAGE+EDDN(a=0.30) 0.9128 | SAGE+Full 0.9096
+  done seed 6 cap 100 (593s elapsed): SAGE 0.8707 | KMeans 0.9196 | LVQ1 0.9174 | SAGE+EDDN(a=0.30) 0.9131 | SAGE+Full 0.9056
+  done seed 7 cap 100 (593s elapsed): SAGE 0.8667 | KMeans 0.9196 | LVQ1 0.9194 | SAGE+EDDN(a=0.30) 0.9122 | SAGE+Full 0.9061
+  done seed 8 cap 100 (605s elapsed): SAGE 0.8578 | KMeans 0.9203 | LVQ1 0.9188 | SAGE+EDDN(a=0.30) 0.9038 | SAGE+Full 0.8981
+  done seed 9 cap 100 (815s elapsed): SAGE 0.8719 | KMeans 0.9198 | LVQ1 0.9184 | SAGE+EDDN(a=0.30) 0.9110 | SAGE+Full 0.9024
+  done seed 0 cap 200 (977s elapsed): SAGE 0.9018 | KMeans 0.9362 | LVQ1 0.9349 | SAGE+EDDN(a=0.30) 0.9195 | SAGE+Full 0.9264
+  done seed 1 cap 200 (982s elapsed): SAGE 0.9027 | KMeans 0.9328 | LVQ1 0.9340 | SAGE+EDDN(a=0.30) 0.9200 | SAGE+Full 0.9233
+  done seed 2 cap 200 (1227s elapsed): SAGE 0.9080 | KMeans 0.9335 | LVQ1 0.9351 | SAGE+EDDN(a=0.30) 0.9237 | SAGE+Full 0.9264
+  done seed 3 cap 200 (1399s elapsed): SAGE 0.9059 | KMeans 0.9330 | LVQ1 0.9336 | SAGE+EDDN(a=0.30) 0.9233 | SAGE+Full 0.9240
+  done seed 4 cap 200 (1408s elapsed): SAGE 0.8990 | KMeans 0.9354 | LVQ1 0.9333 | SAGE+EDDN(a=0.30) 0.9187 | SAGE+Full 0.9225
+  done seed 5 cap 200 (1628s elapsed): SAGE 0.9011 | KMeans 0.9371 | LVQ1 0.9348 | SAGE+EDDN(a=0.30) 0.9234 | SAGE+Full 0.9256
+  done seed 6 cap 200 (1766s elapsed): SAGE 0.9031 | KMeans 0.9343 | LVQ1 0.9340 | SAGE+EDDN(a=0.30) 0.9211 | SAGE+Full 0.9234
+  done seed 7 cap 200 (1783s elapsed): SAGE 0.9005 | KMeans 0.9344 | LVQ1 0.9361 | SAGE+EDDN(a=0.30) 0.9214 | SAGE+Full 0.9248

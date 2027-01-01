@@ -1,0 +1,56 @@
+=== exp04_mnist_incremental === {'time': '2027-01-01 20:11:37 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '0ac93fb6e38ab95c2536ffa1c44e205638ca1ac2', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'attempts': 500, 'workers': 1, 'tag': ''} BUF_PER_CLASS 5
+  seed 0 rnd (21s): SAGE 0.865 | NCM-multi 0.905 | KMeans 0.918 | KMeans(+buf) 0.929 | SGD-MLP 0.196 | Replay 0.826 | LVQ1(task) 0.907 | SAGE+Rand 0.877 | SAGE+EDDN 0.878 | SAGE+Struct 0.623 | SAGE+Struct-frozen 0.859 | SAGE+Full-noprotect 0.705 | SAGE+Full 0.780 | SAGE+Full-frozen 0.867
+  seed 1 rnd (38s): SAGE 0.856 | NCM-multi 0.909 | KMeans 0.911 | KMeans(+buf) 0.921 | SGD-MLP 0.199 | Replay 0.789 | LVQ1(task) 0.909 | SAGE+Rand 0.880 | SAGE+EDDN 0.882 | SAGE+Struct 0.619 | SAGE+Struct-frozen 0.875 | SAGE+Full-noprotect 0.676 | SAGE+Full 0.721 | SAGE+Full-frozen 0.868
+  seed 2 rnd (56s): SAGE 0.861 | NCM-multi 0.907 | KMeans 0.915 | KMeans(+buf) 0.927 | SGD-MLP 0.197 | Replay 0.831 | LVQ1(task) 0.911 | SAGE+Rand 0.886 | SAGE+EDDN 0.884 | SAGE+Struct 0.582 | SAGE+Struct-frozen 0.873 | SAGE+Full-noprotect 0.654 | SAGE+Full 0.752 | SAGE+Full-frozen 0.875
+  seed 3 rnd (77s): SAGE 0.868 | NCM-multi 0.910 | KMeans 0.911 | KMeans(+buf) 0.922 | SGD-MLP 0.194 | Replay 0.823 | LVQ1(task) 0.912 | SAGE+Rand 0.883 | SAGE+EDDN 0.886 | SAGE+Struct 0.699 | SAGE+Struct-frozen 0.874 | SAGE+Full-noprotect 0.734 | SAGE+Full 0.796 | SAGE+Full-frozen 0.875
+  seed 4 rnd (106s): SAGE 0.867 | NCM-multi 0.908 | KMeans 0.918 | KMeans(+buf) 0.924 | SGD-MLP 0.195 | Replay 0.806 | LVQ1(task) 0.914 | SAGE+Rand 0.880 | SAGE+EDDN 0.879 | SAGE+Struct 0.624 | SAGE+Struct-frozen 0.869 | SAGE+Full-noprotect 0.634 | SAGE+Full 0.749 | SAGE+Full-frozen 0.863
+  seed 5 rnd (124s): SAGE 0.859 | NCM-multi 0.899 | KMeans 0.910 | KMeans(+buf) 0.919 | SGD-MLP 0.195 | Replay 0.838 | LVQ1(task) 0.914 | SAGE+Rand 0.870 | SAGE+EDDN 0.883 | SAGE+Struct 0.600 | SAGE+Struct-frozen 0.869 | SAGE+Full-noprotect 0.724 | SAGE+Full 0.779 | SAGE+Full-frozen 0.883
+  seed 6 rnd (144s): SAGE 0.870 | NCM-multi 0.901 | KMeans 0.915 | KMeans(+buf) 0.924 | SGD-MLP 0.198 | Replay 0.844 | LVQ1(task) 0.909 | SAGE+Rand 0.882 | SAGE+EDDN 0.880 | SAGE+Struct 0.638 | SAGE+Struct-frozen 0.875 | SAGE+Full-noprotect 0.693 | SAGE+Full 0.771 | SAGE+Full-frozen 0.874
+  seed 7 rnd (163s): SAGE 0.859 | NCM-multi 0.902 | KMeans 0.911 | KMeans(+buf) 0.919 | SGD-MLP 0.198 | Replay 0.818 | LVQ1(task) 0.912 | SAGE+Rand 0.875 | SAGE+EDDN 0.881 | SAGE+Struct 0.659 | SAGE+Struct-frozen 0.861 | SAGE+Full-noprotect 0.699 | SAGE+Full 0.676 | SAGE+Full-frozen 0.874
+  seed 8 rnd (179s): SAGE 0.867 | NCM-multi 0.908 | KMeans 0.914 | KMeans(+buf) 0.923 | SGD-MLP 0.196 | Replay 0.834 | LVQ1(task) 0.920 | SAGE+Rand 0.869 | SAGE+EDDN 0.875 | SAGE+Struct 0.674 | SAGE+Struct-frozen 0.873 | SAGE+Full-noprotect 0.665 | SAGE+Full 0.712 | SAGE+Full-frozen 0.869
+  seed 9 rnd (199s): SAGE 0.861 | NCM-multi 0.905 | KMeans 0.917 | KMeans(+buf) 0.921 | SGD-MLP 0.200 | Replay 0.846 | LVQ1(task) 0.909 | SAGE+Rand 0.877 | SAGE+EDDN 0.880 | SAGE+Struct 0.610 | SAGE+Struct-frozen 0.871 | SAGE+Full-noprotect 0.723 | SAGE+Full 0.756 | SAGE+Full-frozen 0.869
+  seed 0 adv (225s): SAGE 0.860 | NCM-multi 0.914 | KMeans 0.919 | KMeans(+buf) 0.925 | SGD-MLP 0.198 | Replay 0.823 | LVQ1(task) 0.918 | SAGE+Rand 0.889 | SAGE+EDDN 0.884 | SAGE+Struct 0.582 | SAGE+Struct-frozen 0.875 | SAGE+Full-noprotect 0.622 | SAGE+Full 0.734 | SAGE+Full-frozen 0.875
+  seed 1 adv (243s): SAGE 0.860 | NCM-multi 0.900 | KMeans 0.910 | KMeans(+buf) 0.921 | SGD-MLP 0.196 | Replay 0.802 | LVQ1(task) 0.909 | SAGE+Rand 0.879 | SAGE+EDDN 0.875 | SAGE+Struct 0.565 | SAGE+Struct-frozen 0.859 | SAGE+Full-noprotect 0.648 | SAGE+Full 0.726 | SAGE+Full-frozen 0.860
+  seed 2 adv (259s): SAGE 0.866 | NCM-multi 0.910 | KMeans 0.919 | KMeans(+buf) 0.925 | SGD-MLP 0.196 | Replay 0.818 | LVQ1(task) 0.923 | SAGE+Rand 0.883 | SAGE+EDDN 0.897 | SAGE+Struct 0.595 | SAGE+Struct-frozen 0.870 | SAGE+Full-noprotect 0.703 | SAGE+Full 0.751 | SAGE+Full-frozen 0.872
+  seed 3 adv (277s): SAGE 0.862 | NCM-multi 0.904 | KMeans 0.914 | KMeans(+buf) 0.923 | SGD-MLP 0.196 | Replay 0.816 | LVQ1(task) 0.915 | SAGE+Rand 0.885 | SAGE+EDDN 0.880 | SAGE+Struct 0.568 | SAGE+Struct-frozen 0.867 | SAGE+Full-noprotect 0.646 | SAGE+Full 0.751 | SAGE+Full-frozen 0.867
+  seed 4 adv (293s): SAGE 0.867 | NCM-multi 0.912 | KMeans 0.916 | KMeans(+buf) 0.923 | SGD-MLP 0.191 | Replay 0.810 | LVQ1(task) 0.915 | SAGE+Rand 0.881 | SAGE+EDDN 0.881 | SAGE+Struct 0.487 | SAGE+Struct-frozen 0.871 | SAGE+Full-noprotect 0.615 | SAGE+Full 0.736 | SAGE+Full-frozen 0.876
+  seed 5 adv (314s): SAGE 0.848 | NCM-multi 0.905 | KMeans 0.908 | KMeans(+buf) 0.924 | SGD-MLP 0.196 | Replay 0.814 | LVQ1(task) 0.906 | SAGE+Rand 0.878 | SAGE+EDDN 0.883 | SAGE+Struct 0.535 | SAGE+Struct-frozen 0.856 | SAGE+Full-noprotect 0.565 | SAGE+Full 0.700 | SAGE+Full-frozen 0.855
+  seed 6 adv (333s): SAGE 0.863 | NCM-multi 0.908 | KMeans 0.914 | KMeans(+buf) 0.925 | SGD-MLP 0.197 | Replay 0.811 | LVQ1(task) 0.915 | SAGE+Rand 0.872 | SAGE+EDDN 0.881 | SAGE+Struct 0.547 | SAGE+Struct-frozen 0.869 | SAGE+Full-noprotect 0.628 | SAGE+Full 0.757 | SAGE+Full-frozen 0.870
+  seed 7 adv (352s): SAGE 0.852 | NCM-multi 0.906 | KMeans 0.912 | KMeans(+buf) 0.920 | SGD-MLP 0.195 | Replay 0.811 | LVQ1(task) 0.911 | SAGE+Rand 0.879 | SAGE+EDDN 0.872 | SAGE+Struct 0.590 | SAGE+Struct-frozen 0.861 | SAGE+Full-noprotect 0.684 | SAGE+Full 0.723 | SAGE+Full-frozen 0.870
+  seed 8 adv (369s): SAGE 0.860 | NCM-multi 0.901 | KMeans 0.913 | KMeans(+buf) 0.922 | SGD-MLP 0.196 | Replay 0.803 | LVQ1(task) 0.914 | SAGE+Rand 0.872 | SAGE+EDDN 0.881 | SAGE+Struct 0.624 | SAGE+Struct-frozen 0.874 | SAGE+Full-noprotect 0.667 | SAGE+Full 0.774 | SAGE+Full-frozen 0.869
+  seed 9 adv (393s): SAGE 0.856 | NCM-multi 0.914 | KMeans 0.916 | KMeans(+buf) 0.929 | SGD-MLP 0.195 | Replay 0.822 | LVQ1(task) 0.918 | SAGE+Rand 0.878 | SAGE+EDDN 0.878 | SAGE+Struct 0.608 | SAGE+Struct-frozen 0.856 | SAGE+Full-noprotect 0.662 | SAGE+Full 0.739 | SAGE+Full-frozen 0.870
+
+--- random orderings (n=10) ---
+method                final%     sd  first%     BWT  FORGET      F1    bytes   wall  accpt
+SAGE                   86.32   0.46   88.66   -5.49    5.49   86.23    26400    0.2      -
+NCM-multi              90.55   0.36   91.64   -4.34    4.34   90.52    26400    0.3      -
+KMeans                 91.41   0.31   92.49   -3.75    3.75   91.38    26400    0.1      -
+KMeans(+buf)           92.30   0.31   93.46   -3.35    3.35   92.27    39600    0.2      -
+SGD-MLP                19.66   0.19    0.00  -98.87   98.87    7.28    38440    2.2      -
+Replay                 82.53   1.76   81.14  -19.51   19.51   83.08    91240    2.6      -
+LVQ1(task)             91.18   0.38   90.89   -5.30    5.30   91.15    26400    0.7      -
+SAGE+Rand              87.80   0.56   86.58   -6.03    6.03   87.74    26400    0.9   0.14
+SAGE+EDDN              88.08   0.33   87.71   -6.81    6.81   88.02    26400    0.9   0.08
+SAGE+Struct            63.26   3.56   31.65  -43.43   43.43   60.10    26400    0.9   0.19
+SAGE+Struct-frozen     86.97   0.57   85.70   -7.96    7.96   86.90    26400    0.8   0.07
+SAGE+Full-noprotect    69.06   3.27   56.03  -36.27   36.27   68.35    26400    2.9   0.23
+SAGE+Full              74.91   3.69   64.40  -28.49   28.49   74.33    39250    3.1   0.23
+SAGE+Full-frozen       87.17   0.55   84.79   -8.52    8.52   87.09    39250    2.7   0.11
+
+--- adversarial orderings (n=10) ---
+method                final%     sd  first%     BWT  FORGET      F1    bytes   wall  accpt
+SAGE                   85.91   0.58   97.45   -5.01    5.01   85.81    26400    0.2      -
+NCM-multi              90.75   0.50   98.01   -3.87    3.87   90.72    26400    0.3      -
+KMeans                 91.42   0.33   98.07   -3.66    3.66   91.39    26400    0.1      -
+KMeans(+buf)           92.38   0.25   98.38   -3.34    3.34   92.35    39600    0.1      -
+SGD-MLP                19.54   0.17    0.00  -99.11   99.11    6.69    38440    2.1      -
+Replay                 81.29   0.69   89.33  -21.18   21.18   82.06    91240    2.7      -
+LVQ1(task)             91.45   0.48   97.51   -4.87    4.87   91.45    26400    0.6      -
+SAGE+Rand              87.96   0.53   96.21   -5.42    5.42   87.91    26400    0.9   0.14
+SAGE+EDDN              88.12   0.67   96.81   -6.52    6.52   88.09    26400    0.9   0.09
+SAGE+Struct            57.01   3.97   23.95  -51.65   51.65   55.09    26400    0.9   0.21
+SAGE+Struct-frozen     86.57   0.72   96.93   -7.55    7.55   86.50    26400    0.8   0.06
+SAGE+Full-noprotect    64.40   3.91   59.48  -42.25   42.25   64.50    26400    2.9   0.25
+SAGE+Full              73.91   2.07   76.80  -29.87   29.87   74.16    39250    3.1   0.24
+SAGE+Full-frozen       86.81   0.63   96.38   -8.27    8.27   86.75    39250    2.6   0.11
+total 394s
