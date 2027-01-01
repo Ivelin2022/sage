@@ -1,0 +1,1 @@
+=== exp03_mnist_main_lowcap === {'time': '2027-01-01 21:27:50 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': 'c23d5b40ca4117290621bbb0a31bdeefd04daec7', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'caps': '20,50', 'dataset': 'mnist', 'attempts': 2000, 'workers': 3, 'tag': '_lowcap'}
