@@ -322,7 +322,37 @@ ABLATION_PENDING
 
 ## 10. Fashion-MNIST (exp03/exp04 with `--dataset fashion`)
 
-FASHION_PENDING
+Same offline protocol as Section 7, 10 seeds, PCA-64 on Fashion-MNIST (`results/exp03_fashion_main_runs.csv`,
+figure `results/figures/fig_fashion_main.png`). Fashion-MNIST has strongly overlapping classes
+(shirt / T-shirt / pullover / coat), so a 64-d cosine prototype classifier tops out near 80 %.
+
+| method | 100 slots | 500 slots |
+|---|---|---|
+| SAGE | 73.77 ± 0.91 | 75.67 ± 0.68 |
+| NCM-multi | 78.16 ± 0.53 | 81.44 ± 0.35 |
+| KMeans | 79.15 ± 0.32 | 81.92 ± 0.25 |
+| LVQ1 | 80.94 ± 0.13 | **82.84 ± 0.19** |
+| GLVQ | **80.97 ± 0.25** | 82.67 ± 0.09 |
+| SAGE + random mutations | 78.75 ± 0.32 | 79.67 ± 0.53 |
+| SAGE + EDDN attract α 0.20 | 79.69 ± 0.28 | 79.64 ± 0.35 |
+| SAGE + EDDN attract α 0.30 | 79.35 ± 0.40 | 80.22 ± 0.40 |
+| SAGE + EDDN accept-all | 79.31 ± 0.31 | 79.83 ± 0.34 |
+| SAGE + all 7 operators | 79.61 ± 0.46 | 80.44 ± 0.33 |
+| SAGE + Full | 78.16 ± 0.43 | 79.66 ± 0.47 |
+| KMeans + Full | 80.19 ± 0.19 | 82.45 ± 0.21 |
+
+Fashion-MNIST sharpens the MNIST picture. With overlapping classes, discriminative prototype placement
+matters more: LVQ1 and GLVQ beat k-means by 1.8 pp at 100 slots and 0.8–0.9 pp at 500. Error-driven
+mutation from the SAGE memory gets about a third of that: at 100 slots α = 0.2 is +0.5 pp over k-means
+(p = 0.004) and all-operator evolution +0.5 pp, but both are 1.3 pp below LVQ1, and at 500 slots every
+SAGE-initialised variant is 1.5–3.6 pp *below* k-means. The validation/test gap of the evolved models is
+3–4 pp here (worse than MNIST), because Fashion-MNIST's boundary regions contain many validation items
+that single-sample mutations can flip without generalising. Directedness is worth +0.9 pp over random
+mutations at 100 slots and +0.6 pp at 500. Evolution on top of k-means is +1.0 pp (100) and +0.5 pp
+(500), still below plain LVQ1 from the SAGE memory.
+
+FASHION_INCR_PENDING
+
 
 ## 11. Robustness: noise and covariate shift (exp07)
 
