@@ -1,0 +1,1 @@
+=== exp03_mnist_main_n30 === {'time': '2027-01-01 21:37:37 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': 'c346363dac0a34967736f2b18d2ead19e5eb18b1', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 30, 'caps': '100', 'dataset': 'mnist', 'attempts': 2000, 'workers': 3, 'tag': '_n30'}

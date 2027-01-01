@@ -33,6 +33,8 @@ from sage_evolution import data, memory as M, evolution as E, metrics, stats
 CAP = 100; PER_TASK = 2; N_CLASSES = 10
 BUF_PER_CLASS = int(os.environ.get("SE_BUF_PER_CLASS", 5))
 DATASET = os.environ.get("SE_DATASET", "mnist")
+SEL = os.environ.get("SE_SEL", "holdout")     # 'holdout': selection on the 10% held-out task slice;
+                                              # 'train': selection on the 90% write slice (+ buffer)
 N_ATTEMPTS = 500
 ALPHA = 0.3
 
@@ -94,13 +96,14 @@ def run_one(args):
             else:                                        # evolutionary variants
                 mem = mems[n]
                 M.sage_pc_write(mem, Xw, yw); dots[n] += len(yw) * CAP // 10
-                Xsel = np.concatenate([Xh] + bufX[n]) if bufX[n] else Xh
-                ysel = np.concatenate([yh] + bufy[n]) if bufy[n] else yh
+                Xs0, ys0 = (Xw, yw) if SEL == "train" else (Xh, yh)
+                Xsel = np.concatenate([Xs0] + bufX[n]) if bufX[n] else Xs0
+                ysel = np.concatenate([ys0] + bufy[n]) if bufy[n] else ys0
                 cfg = dict(evo_cfg[n])
                 protect = old if cfg.pop("protect", False) else ()
                 frozen = old if cfg.pop("freeze", False) else ()
                 if n not in uses_buffer:                 # selection on current task only
-                    Xsel, ysel = Xh, yh
+                    Xsel, ysel = Xs0, ys0
                 ev = E.Evolver(mem, Xw, yw, Xsel, ysel, seed=seed + t, protect=protect,
                                frozen=frozen, **cfg)
                 ev.run(n_attempts)
@@ -145,7 +148,7 @@ def main():
     a = ap.parse_args()
     name = "exp04_%s_incremental" % DATASET + a.tag
     tee = Tee(os.path.join(LOGS, name + ".log"))
-    print("=== %s ===" % name, provenance(), vars(a), "BUF_PER_CLASS", BUF_PER_CLASS)
+    print("=== %s ===" % name, provenance(), vars(a), "BUF_PER_CLASS", BUF_PER_CLASS, "SEL", SEL)
     jobs = [(s, False, a.attempts) for s in range(a.seeds)] + [(s, True, a.attempts) for s in range(a.seeds)]
     rows = []; preds = {}; ytes = []; Rs = {}
     t0 = time.time()

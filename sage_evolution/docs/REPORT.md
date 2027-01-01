@@ -172,15 +172,140 @@ training set; Exp3 uses the partial update with a separate validation set (55/15
 with the reported number of seeds and with 30 seeds (`results/exp02_pilot_digits_*`, figure
 `results/figures/fig_pilot_digits.png`).
 
-PILOT_TABLE_PENDING
+| experiment | n seeds | k-means | random | directed | directed − k-means [95% CI] | Wilcoxon p | wins/losses/ties | directed − random (p) | reported (k-means / random / directed) |
+|---|---|---|---|---|---|---|---|---|---|
+| Exp1 replacement | 5 | 96.70 | 96.52 | 96.78 | +0.07 [−0.19, 0.33] | 0.75 | 2/1/2 | +0.26 (0.38) | 96.53 / 95.78 / 95.82 |
+| Exp1 replacement | 30 | 96.49 | 96.38 | 96.37 | −0.12 [−0.25, 0.01] | 0.11 | 8/17/5 | −0.01 (0.67) | |
+| Exp2 partial α 0.3 | 5 | 96.70 | 96.81 | 96.93 | +0.22 [−0.19, 0.67] | 0.69 | 3/2/0 | +0.11 (0.94) | 96.36 / 96.18 / 96.80 |
+| Exp2 partial α 0.3 | 30 | 96.49 | 96.38 | 96.69 | +0.20 [0.01, 0.40] | 0.08 | 16/11/3 | +0.31 (0.03) | |
+| Exp3 partial, val split | 10 | 96.04 | 95.65 | 96.19 | +0.15 [−0.09, 0.43] | 0.72 | 4/5/1 | +0.54 (0.13) | 96.47 / 96.49 / 96.71 |
+| Exp3 partial, val split | 30 | 96.23 | 95.79 | 96.41 | +0.18 [−0.02, 0.38] | 0.12 | 17/10/3 | +0.62 (0.001) | |
+
+Digits test accuracy (%), acceptance by accuracy with margin tie-break; the strict-accuracy acceptance
+variant is in `results/analysis.md` and changes nothing qualitatively.
+
+The qualitative pattern of the pilots reproduces: complete replacement (Exp1) gives nothing or slightly
+hurts; the partial update (Exp2, Exp3) gives a small positive difference over k-means of the same sign and
+size as reported (+0.2 vs +0.44 reported for Exp2; +0.18 vs +0.24 for Exp3; the pilot's 7/2/1 win record
+for Exp3 is matched by 17/10/3 here). The effect is, however, not established at the reported sample
+sizes: with 5 or 10 seeds the 95% CI spans zero in every case, and with 30 seeds only Exp2 has a CI that
+excludes zero (barely: [0.01, 0.40], Wilcoxon p = 0.08). The Digits set has 540 test items, so one item
+is 0.19 pp; the reported differences are one to three test items. The pilots are therefore consistent
+with a real effect of roughly +0.2 pp and equally consistent with no effect. The larger and consistent
+finding is the one the pilots did not emphasise: directed mutations beat *random* mutations under the
+same acceptance test when a separate validation set is used (Exp3, +0.6 pp, p = 0.001), because random
+attract-mutations accepted on a tiny validation set over-fit it (acceptance rate 0.26 vs 0.06).
+
 
 ## 7. MNIST, offline protocol (exp03)
 
-MNIST_MAIN_PENDING
+Ten seeds, 2000 mutation attempts per evolutionary variant, α = 0.3 unless stated, LVQ rates chosen on
+validation from {0.01, 0.03, 0.1}, 3 epochs. Figure: `results/figures/fig_mnist_main.png` (dot plots with
+95% CIs) and `fig_mnist_alpha_sweep.png`. Full tables with per-class accuracy, McNemar counts and
+compute are in `results/analysis.md`; raw rows in `results/exp03_mnist_main_runs.csv`.
+
+| method | 100 slots | 200 slots | 500 slots | note |
+|---|---|---|---|---|
+| SAGE (online, θ 0.6, η 0.3) | 86.69 ± 0.58 | 90.29 ± 0.36 | 93.11 ± 0.18 | the original mechanism |
+| NCM-multi (online k-means) | 91.62 ± 0.24 | 93.20 ± 0.24 | 94.59 ± 0.17 | repo's storage-matched baseline |
+| **KMeans (batch, per class)** | **92.13 ± 0.16** | **93.50 ± 0.16** | **94.90 ± 0.13** | reference |
+| LVQ1 (from SAGE, 3 epochs) | 91.91 ± 0.11 | 93.43 ± 0.10 | 94.83 ± 0.17 | ties k-means at 200/500 |
+| GLVQ (from SAGE, 3 epochs) | 92.13 ± 0.12 | 93.45 ± 0.11 | 94.84 ± 0.17 | ties k-means everywhere |
+| SAGE + random mutations + selection | 90.08 ± 0.16 | 91.54 ± 0.22 | 93.31 ± 0.16 | control |
+| SAGE + EDDN attract, α 0.05 | 89.67 ± 0.39 | 91.59 ± 0.26 | 93.47 ± 0.17 | |
+| SAGE + EDDN attract, α 0.10 | 90.40 ± 0.56 | 92.09 ± 0.17 | 93.64 ± 0.16 | |
+| SAGE + EDDN attract, α 0.20 | 90.90 ± 0.26 | 92.29 ± 0.15 | 93.81 ± 0.15 | best α at every capacity |
+| SAGE + EDDN attract, α 0.30 | 90.83 ± 0.40 | 92.14 ± 0.18 | 93.71 ± 0.22 | the pilot's α |
+| SAGE + EDDN attract, α 0.50 | 89.80 ± 0.36 | 91.44 ± 0.28 | 93.38 ± 0.15 | |
+| SAGE + EDDN, accept-all (no rollback) | 90.91 ± 0.43 | 92.03 ± 0.35 | 93.54 ± 0.27 | rollback ablation |
+| SAGE + all 7 operators | 91.12 ± 0.30 | 92.22 ± 0.26 | 93.82 ± 0.25 | incl. split/merge/redistribute |
+| SAGE + all 7, 4 candidates, per-class no-regression | 90.24 ± 0.46 | 92.44 ± 0.16 | 93.95 ± 0.26 | "Full" |
+| KMeans + all 7, 4 candidates, no-regression | 92.60 ± 0.13 | 93.51 ± 0.21 | 94.76 ± 0.17 | evolution on top of k-means |
+
+Mean ± SD of test accuracy (%) over 10 seeds. Every SAGE-initialised evolutionary variant is below
+k-means on 10/10 seeds at every capacity (paired Wilcoxon p = 0.002, pooled McNemar p < 1e-30).
+
+What the table says:
+
+1. **Evolution repairs a large part of SAGE's deficit but not all of it.** At 100 slots error-driven
+   attract mutations add +4.1 pp to SAGE (86.7 → 90.8) and still trail k-means by 1.3 pp; at 500
+   slots the gain is +0.6 pp and the deficit 1.2 pp. The per-class table shows where the deficit sits:
+   classes 4, 5, 8 and 9 (the multi-modal digits) are 2–4 pp below k-means after evolution.
+2. **Most of the gain is the acceptance loop, not the error targeting.** Random mutations with the same
+   accept/reject test reach 90.1 at 100 slots, i.e. 3.4 of the 4.1 pp. The error-directed proposal
+   adds 0.7 pp (p = 0.002 vs random). This matches the reviewer concern recorded in the literature
+   review: the (1+1)-ES loop on its own already does most of the work.
+3. **Rollback does not help in the offline setting.** Accepting every attract mutation (the
+   "no rollback" ablation, which is then simply LVQ1's correct-winner step applied to errors) is as good
+   as selection (90.91 vs 90.83 at 100 slots; 92.03 vs 92.14 at 200; 93.54 vs 93.71 at 500, none
+   significant). Selection costs 10k dot products per attempt and buys nothing here.
+4. **The selection set is overfitted.** Validation accuracy of the evolved models exceeds test accuracy
+   by 2.2 pp (100 slots), 2.8 pp (200) and 2.7 pp (500), whereas the gap is ≤ 0.1 pp for SAGE, k-means
+   and LVQ. The greedy acceptance of 2000 candidates on a 10k-item set selects for validation noise (a
+   winner's curse). Section 9 quantifies this with budget curves and tests remedies.
+5. **Structural operators help a little; the "Full" configuration helps at larger capacity.** All seven
+   operators beat attract-only by +0.3 pp (100 slots) and +0.1 pp (500 slots). Four competing
+   candidates with the per-class no-regression constraint are better at 200 and 500 slots
+   (+0.2 pp) but worse at 100, where the constraint (δ = 0 on every class) rejects most candidates
+   (acceptance rate 0.07 vs 0.12).
+6. **Starting from the better memory matters more than the mutation rule.** Evolution on top of the
+   k-means memory gives +0.47 pp at 100 slots (10/10 seeds, pooled McNemar p = 9e-15), 0.0 at 200 and
+   −0.14 at 500. The only configuration that beats k-means in this experiment therefore starts from
+   k-means, and its validation/test gap (1.6 pp) says that part of its validation gain is noise.
+7. **LVQ is the cheapest way to close the gap.** Three epochs of LVQ1 or GLVQ from the SAGE memory
+   (1–2 s, 15M dot products at 100 slots) reach 91.9–92.1, which is what 2000 evolution attempts
+   (8–40 s) do not reach. GLVQ ties k-means at every capacity.
+
+The α sweep is flat-topped: 0.2 and 0.3 are equivalent, 0.05 is too small to repair SAGE's slots within
+2000 attempts, and 0.5 over-fits single samples.
+
 
 ## 8. Class-incremental MNIST (exp04)
 
-INCREMENTAL_PENDING
+Ten random orderings (one per seed, each with its own data subsample) and ten seeds of the adversarial
+ordering 0…9; 100 slots; 500 mutation attempts per task. Figure: `results/figures/fig_mnist_incremental.png`.
+Rows: `results/exp04_mnist_incremental_runs.csv`; accuracy matrices: `..._accmatrix_mean.json`.
+
+| method | final % (random) | first-task % | BWT | final % (adversarial) | first-task % | bytes |
+|---|---|---|---|---|---|---|
+| SGD-MLP | 19.66 ± 0.19 | 0.0 | −98.9 | 19.54 | 0.0 | 38 440 |
+| Replay (200 raw samples) | 82.53 ± 1.76 | 81.1 | −19.5 | 81.29 | 89.3 | 91 240 |
+| SAGE | 86.32 ± 0.46 | 88.7 | −5.5 | 85.91 | 97.5 | 26 400 |
+| NCM-multi | 90.55 ± 0.36 | 91.6 | −4.3 | 90.75 | 98.0 | 26 400 |
+| **KMeans** | **91.41 ± 0.31** | 92.5 | −3.8 | **91.42** | 98.1 | 26 400 |
+| KMeans (+50 slots = buffer bytes) | 92.30 ± 0.31 | 93.5 | −3.4 | 92.38 | 98.4 | 39 600 |
+| LVQ1 on each task | 91.18 ± 0.38 | 90.9 | −5.3 | 91.45 | 97.5 | 26 400 |
+| SAGE + random mutations | 87.80 ± 0.56 | 86.6 | −6.0 | 87.96 | 96.2 | 26 400 |
+| SAGE + EDDN attract | 88.08 ± 0.33 | 87.7 | −6.8 | 88.12 | 96.8 | 26 400 |
+| SAGE + all 7 operators, no protection | 63.26 ± 3.56 | 31.7 | −43.4 | 57.01 | 24.0 | 26 400 |
+| SAGE + all 7, old classes frozen | 86.97 ± 0.57 | 85.7 | −8.0 | 86.57 | 96.9 | 26 400 |
+| SAGE + Full, no protection | 69.06 ± 3.27 | 56.0 | −36.3 | 64.40 | 59.5 | 26 400 |
+| SAGE + Full, buffer constraint (5/class) | 74.91 ± 3.69 | 64.4 | −28.5 | 73.91 | 76.8 | 39 250 |
+| SAGE + Full, buffer constraint + frozen | 87.17 ± 0.55 | 84.8 | −8.5 | 86.81 | 96.4 | 39 250 |
+
+"Full" = all seven operators, four competing candidates, lifetime utility, class-balanced fitness.
+FWT is 0 for every prototype method by construction (a class has no prototypes before its task).
+
+Findings:
+
+1. **The attract-only evolution helps SAGE modestly and does not forget** (+1.8 pp, BWT −6.8 vs −5.5 for
+   SAGE; the attract operator only ever touches prototypes of the class being learned). It remains
+   3.3 pp below per-class k-means (10/10 orderings) and below LVQ1 run on each task.
+2. **Directedness contributes almost nothing here**: random mutations with the same acceptance loop
+   reach 87.8 vs 88.1 (p = 0.16 on random orderings).
+3. **Any operator that can touch old-class slots is a forgetting engine in the incremental setting.**
+   `repel` moves an old prototype away from a new-class sample by a 0.3 step; `redistribute` takes the
+   "least useful" slot, and usefulness measured on the current task's data is zero for every old class.
+   Without protection the first task drops from 89 % to 32 %. The 5-sample-per-class buffer constraint
+   (δ = 0) catches only part of the damage (first task 64 %), because the damage is to regions the five
+   samples do not cover; freezing the old classes' slots removes the forgetting entirely (first task 85–86 %)
+   but also removes the gain, leaving the method at SAGE's level (87.0–87.2 vs 86.3).
+4. The k-means given the buffer's bytes as extra slots (92.3) is better than every evolved variant,
+   so the buffer is better spent on prototypes than on protection.
+5. **Negative BWT for the "cannot forget" methods** (SAGE, k-means, NCM-multi: −3.8 to −5.5) is not
+   overwriting; it is interference: the 10-way decision gets harder as more classes' prototypes compete.
+   It is the floor any fixed-prototype method pays, and evolution does not lower it.
+
 
 ## 9. Ablations and mechanism development (exp05)
 
@@ -196,7 +321,40 @@ ROBUSTNESS_PENDING
 
 ## 12. Limited memory (exp03 `--caps 20,50`)
 
-LOWCAP_PENDING
+Same offline protocol, 10 seeds, 20 slots (2 per class) and 50 slots (5 per class). Rows in
+`results/exp03_mnist_main_lowcap_runs.csv`; figure `results/figures/fig_mnist_main_lowcap.png`.
+
+| method | 20 slots | 50 slots |
+|---|---|---|
+| SAGE | 66.84 ± 1.45 | 81.19 ± 0.93 |
+| NCM-multi | 84.92 ± 0.51 | 89.46 ± 0.37 |
+| KMeans | 85.00 ± 0.17 | 89.86 ± 0.06 |
+| LVQ1 | 85.52 ± 0.14 | 89.73 ± 0.10 |
+| GLVQ | 86.69 ± 0.06 | **90.40 ± 0.13** |
+| SAGE + random mutations | 86.05 ± 0.43 | 88.90 ± 0.43 |
+| SAGE + EDDN attract α 0.10 | 86.73 ± 0.65 | 88.86 ± 0.55 |
+| SAGE + EDDN attract α 0.20 | **87.12 ± 0.43** | 89.46 ± 0.47 |
+| SAGE + EDDN attract α 0.30 | 86.15 ± 0.48 | 89.15 ± 0.40 |
+| SAGE + all 7 operators | 85.98 ± 0.83 | 89.61 ± 0.37 |
+| SAGE + Full (4 candidates, no-regression) | 75.22 ± 1.35 | 86.64 ± 0.42 |
+| KMeans + Full | 86.31 ± 0.40 | 90.34 ± 0.24 |
+
+At two prototypes per class the picture inverts: every evolved SAGE variant except "Full" beats per-class
+k-means (EDDN α 0.2: +2.1 pp, 10/10 seeds, p = 0.002), and the best one also beats GLVQ (+0.4 pp,
+p = 0.002). The reason is structural: k-means places prototypes to minimise quantisation error, which with
+two centroids per class puts them in the interior of each class; a discriminative rule (LVQ, GLVQ, or
+error-driven mutation with selection) moves them toward the class boundaries, which is what a
+nearest-prototype classifier needs when it has very few of them. The advantage shrinks as capacity grows
+(at 50 slots GLVQ is best and EDDN is 0.4 pp below k-means) and reverses from 100 slots on (Section 7).
+The "Full" configuration fails at low capacity because its per-class no-regression constraint with
+δ = 0 rejects almost everything (acceptance 0.01): when each class has two prototypes, nearly every
+useful move costs some other class at least one validation item.
+
+This is the one regime in which the proposed mechanism does something per-class k-means cannot, and it
+is shared with the 30-year-old discriminative prototype rules. A practical reading for SAGE: when the
+slot budget is tiny, an LVQ/GLVQ pass or error-driven mutation after the online write is worth 2 pp;
+when it is generous, batch k-means or GLVQ is the right tool.
+
 
 ## 13. Cost: memory, compute, latency
 

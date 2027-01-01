@@ -1,1 +1,58 @@
 === exp03_mnist_main_lowcap === {'time': '2027-01-01 21:27:50 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': 'c23d5b40ca4117290621bbb0a31bdeefd04daec7', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'caps': '20,50', 'dataset': 'mnist', 'attempts': 2000, 'workers': 3, 'tag': '_lowcap'}
+  done seed 0 cap 20 (67s elapsed): SAGE 0.6617 | KMeans 0.8524 | LVQ1 0.8574 | SAGE+EDDN(a=0.30) 0.8679 | SAGE+Full 0.7499
+  done seed 1 cap 20 (67s elapsed): SAGE 0.6465 | KMeans 0.8505 | LVQ1 0.8562 | SAGE+EDDN(a=0.30) 0.8585 | SAGE+Full 0.7570
+  done seed 2 cap 20 (67s elapsed): SAGE 0.6907 | KMeans 0.8497 | LVQ1 0.8553 | SAGE+EDDN(a=0.30) 0.8676 | SAGE+Full 0.7519
+  done seed 3 cap 20 (121s elapsed): SAGE 0.6646 | KMeans 0.8519 | LVQ1 0.8530 | SAGE+EDDN(a=0.30) 0.8579 | SAGE+Full 0.7390
+  done seed 4 cap 20 (127s elapsed): SAGE 0.6799 | KMeans 0.8475 | LVQ1 0.8539 | SAGE+EDDN(a=0.30) 0.8549 | SAGE+Full 0.7673
+  done seed 5 cap 20 (130s elapsed): SAGE 0.6750 | KMeans 0.8502 | LVQ1 0.8558 | SAGE+EDDN(a=0.30) 0.8572 | SAGE+Full 0.7558
+  done seed 6 cap 20 (185s elapsed): SAGE 0.6688 | KMeans 0.8468 | LVQ1 0.8538 | SAGE+EDDN(a=0.30) 0.8679 | SAGE+Full 0.7568
+  done seed 7 cap 20 (193s elapsed): SAGE 0.6531 | KMeans 0.8495 | LVQ1 0.8567 | SAGE+EDDN(a=0.30) 0.8600 | SAGE+Full 0.7623
+  done seed 8 cap 20 (193s elapsed): SAGE 0.6865 | KMeans 0.8508 | LVQ1 0.8541 | SAGE+EDDN(a=0.30) 0.8603 | SAGE+Full 0.7613
+  done seed 9 cap 20 (247s elapsed): SAGE 0.6575 | KMeans 0.8503 | LVQ1 0.8557 | SAGE+EDDN(a=0.30) 0.8628 | SAGE+Full 0.7208
+  done seed 0 cap 50 (284s elapsed): SAGE 0.8131 | KMeans 0.8984 | LVQ1 0.8974 | SAGE+EDDN(a=0.30) 0.8852 | SAGE+Full 0.8681
+  done seed 1 cap 50 (291s elapsed): SAGE 0.7972 | KMeans 0.8984 | LVQ1 0.8972 | SAGE+EDDN(a=0.30) 0.8909 | SAGE+Full 0.8661
+  done seed 2 cap 50 (334s elapsed): SAGE 0.8299 | KMeans 0.8993 | LVQ1 0.8982 | SAGE+EDDN(a=0.30) 0.8956 | SAGE+Full 0.8684
+  done seed 3 cap 50 (375s elapsed): SAGE 0.8201 | KMeans 0.8981 | LVQ1 0.8957 | SAGE+EDDN(a=0.30) 0.8983 | SAGE+Full 0.8593
+  done seed 4 cap 50 (387s elapsed): SAGE 0.8068 | KMeans 0.8990 | LVQ1 0.8972 | SAGE+EDDN(a=0.30) 0.8945 | SAGE+Full 0.8658
+  done seed 5 cap 50 (437s elapsed): SAGE 0.8055 | KMeans 0.8988 | LVQ1 0.8969 | SAGE+EDDN(a=0.30) 0.8900 | SAGE+Full 0.8685
+  done seed 6 cap 50 (475s elapsed): SAGE 0.8162 | KMeans 0.8993 | LVQ1 0.8967 | SAGE+EDDN(a=0.30) 0.8908 | SAGE+Full 0.8713
+  done seed 7 cap 50 (481s elapsed): SAGE 0.8091 | KMeans 0.8987 | LVQ1 0.8994 | SAGE+EDDN(a=0.30) 0.8935 | SAGE+Full 0.8709
+  done seed 8 cap 50 (535s elapsed): SAGE 0.8045 | KMeans 0.8984 | LVQ1 0.8979 | SAGE+EDDN(a=0.30) 0.8879 | SAGE+Full 0.8665
+  done seed 9 cap 50 (586s elapsed): SAGE 0.8166 | KMeans 0.8975 | LVQ1 0.8965 | SAGE+EDDN(a=0.30) 0.8880 | SAGE+Full 0.8593
+
+--- capacity 20 (n=10 seeds) ---
+method                  test%       sd    ci_lo    ci_hi   vsKM pp   p(wilc)     val%   acc_rt
+SAGE                    66.84     1.45    65.99    67.70    -18.15     0.002    66.14        -
+NCM-multi               84.92     0.51    84.62    85.22     -0.07     1.000    84.28        -
+KMeans                  85.00     0.17    84.89    85.09     +0.00     1.000    84.44        -
+LVQ1                    85.52     0.14    85.43    85.60     +0.52     0.002    84.69        -
+GLVQ                    86.69     0.06    86.66    86.72     +1.69     0.002    85.98        -
+SAGE+Rand               86.05     0.43    85.77    86.26     +1.05     0.004    86.79     0.09
+SAGE+EDDN(a=0.05)       84.71     0.91    84.14    85.21     -0.28     0.646    85.44     0.28
+SAGE+EDDN(a=0.10)       86.73     0.65    86.34    87.11     +1.73     0.002    87.93     0.20
+SAGE+EDDN(a=0.20)       87.12     0.43    86.87    87.36     +2.12     0.002    88.05     0.11
+SAGE+EDDN(a=0.30)       86.15     0.48    85.87    86.44     +1.15     0.002    86.88     0.08
+SAGE+EDDN(a=0.50)       82.88     0.45    82.61    83.13     -2.12     0.002    83.11     0.04
+SAGE+EDDN-nosel         86.08     0.58    85.76    86.43     +1.09     0.002    86.90     0.08
+SAGE+Struct             85.98     0.83    85.50    86.49     +0.98     0.002    86.55     0.07
+SAGE+Full               75.22     1.35    74.35    75.92     -9.78     0.002    74.96     0.01
+KMeans+Full             86.31     0.40    86.08    86.56     +1.31     0.002    86.63     0.01
+
+--- capacity 50 (n=10 seeds) ---
+method                  test%       sd    ci_lo    ci_hi   vsKM pp   p(wilc)     val%   acc_rt
+SAGE                    81.19     0.93    80.65    81.76     -8.67     0.002    80.30        -
+NCM-multi               89.46     0.37    89.23    89.67     -0.40     0.006    88.81        -
+KMeans                  89.86     0.06    89.83    89.89     +0.00     1.000    89.42        -
+LVQ1                    89.73     0.10    89.67    89.79     -0.13     0.006    89.33        -
+GLVQ                    90.40     0.13    90.32    90.47     +0.54     0.002    89.79        -
+SAGE+Rand               88.90     0.43    88.63    89.14     -0.96     0.002    90.10     0.14
+SAGE+EDDN(a=0.05)       87.45     0.61    87.11    87.82     -2.40     0.002    88.24     0.28
+SAGE+EDDN(a=0.10)       88.86     0.55    88.52    89.17     -1.00     0.002    90.34     0.22
+SAGE+EDDN(a=0.20)       89.46     0.47    89.19    89.75     -0.40     0.020    91.03     0.15
+SAGE+EDDN(a=0.30)       89.15     0.40    88.91    89.38     -0.71     0.004    90.69     0.11
+SAGE+EDDN(a=0.50)       87.62     0.32    87.43    87.80     -2.24     0.002    88.56     0.06
+SAGE+EDDN-nosel         89.27     0.47    89.00    89.55     -0.59     0.006    90.84     0.12
+SAGE+Struct             89.61     0.37    89.40    89.82     -0.25     0.049    90.82     0.10
+SAGE+Full               86.64     0.42    86.38    86.87     -3.22     0.002    87.14     0.04
+KMeans+Full             90.34     0.24    90.20    90.48     +0.49     0.002    91.43     0.03
+total 586s
