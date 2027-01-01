@@ -256,6 +256,15 @@ What the table says:
    (1–2 s, 15M dot products at 100 slots) reach 91.9–92.1, which is what 2000 evolution attempts
    (8–40 s) do not reach. GLVQ ties k-means at every capacity.
 
+
+**30-seed confirmation at 100 slots** (`results/exp03_mnist_main_n30_runs.csv`, 30 seeds, each a
+different split and write order): SAGE 86.85 ± 0.51, NCM-multi 91.56 ± 0.19, KMeans 92.10 ± 0.15,
+LVQ1 91.98 ± 0.16, GLVQ 92.12 ± 0.14, SAGE+Rand 90.14 ± 0.29, SAGE+EDDN α 0.2 91.03 ± 0.42 (95 % CI
+[90.88, 91.17]), α 0.3 90.86 ± 0.44, accept-all 90.82 ± 0.37, all-7 operators 91.13 ± 0.29, Full
+90.18 ± 0.38, KMeans+Full 92.56 ± 0.17. Every SAGE-initialised evolved variant loses to k-means on 30/30
+seeds (Wilcoxon p < 1e-5); KMeans+Full beats k-means on 30/30 (+0.46 pp, 95 % CI of the difference
+[0.42, 0.51]); GLVQ ties k-means (p = 0.51). The 10-seed conclusions stand without change.
+
 The α sweep is flat-topped: 0.2 and 0.3 are equivalent, 0.05 is too small to repair SAGE's slots within
 2000 attempts, and 0.5 over-fits single samples.
 
@@ -358,7 +367,34 @@ when it is generous, batch k-means or GLVQ is the right tool.
 
 ## 13. Cost: memory, compute, latency
 
-COST_PENDING
+Measured in exp03 (offline MNIST, 10 seeds, 4 cores shared with other runs, so wall times are upper
+bounds; the dot-product count is hardware-independent). `dots` = number of 64-d inner products spent on
+training/selection; LVQ figures include the three-value rate grid searched on validation.
+
+| method | 100 slots: wall s | dots (M) | 500 slots: wall s | dots (M) | memory (bytes, any capacity) | inference latency |
+|---|---|---|---|---|---|---|
+| SAGE (online) | 0.6 | 0.5 | 0.5 | 2.5 | 26 400 / 132 000 | 0.8 µs / 2.8 µs per sample |
+| NCM-multi | 0.9 | 0.5 | 1.0 | 2.5 | same | same |
+| KMeans (batch) | 0.6 | ≈ 0 (sklearn) | 0.9 | ≈ 0 | same | same |
+| LVQ1, 3 epochs × 3 rates | 4.4 | 45 | 4.5 | 225 | same | same |
+| GLVQ, 3 epochs × 3 rates | 10.3 | 45 | 8.5 | 225 | same | same |
+| SAGE + EDDN attract, 2000 attempts | 11 | 40 | 45 | 111 | same | same |
+| SAGE + all 7 operators | 11 | 46 | 49 | 117 | same | same |
+| SAGE + Full (4 candidates) | 44 | 122 | 190 | 196 | same | same |
+
+Memory is identical for every prototype method at equal capacity (capacity × (64 floats × 4 bytes + label +
+count)); the evolved memories are the same object as SAGE's, so **inference latency and footprint are
+unchanged by evolution**. The Replay baseline of the incremental protocol stores 200 raw 64-d samples
+(91 KB, 3.5× a 100-slot memory); the evolution variants with buffer protection add 50 samples (13 KB,
++49 %).
+
+Compute is where evolution is expensive: one attempt costs one 64-d dot product per selection item per
+mutated slot (10k for attract) plus an argmax over selection items × slots that the dot count does not
+include, so the 2000-attempt budget is 20–50 s of single-core time at 500 slots against 1 s for the
+online write and 4 s for LVQ with a rate search. The "Full" configuration (four candidates) is 4× that.
+Per accepted mutation (acceptance 0.1–0.3) the cost is 3–10× higher again. Selection on the full training
+set (Section 9) multiplies the per-attempt cost by 5.
+
 
 ## 14. Discussion: what EDDN is, what it is not, and what survives
 

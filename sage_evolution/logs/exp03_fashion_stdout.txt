@@ -1,0 +1,1 @@
+=== exp03_fashion_main === {'time': '2027-01-01 22:08:17 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '12e0e57233abf8154b918ba95bb1401595a9edb4', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'caps': '100,500', 'dataset': 'fashion', 'attempts': 2000, 'workers': 3, 'tag': ''}

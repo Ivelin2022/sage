@@ -114,6 +114,7 @@ def run_seed(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=10)
+    ap.add_argument("--seed_start", type=int, default=0)
     ap.add_argument("--attempts", type=int, default=N_ATTEMPTS)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--curve_seeds", type=int, default=3)
@@ -122,7 +123,7 @@ def main():
     name = "exp05_ablations" + a.tag
     tee = Tee(os.path.join(LOGS, name + ".log")); print("=== %s ===" % name, provenance(), vars(a))
     rows = []; curves = []; t0 = time.time()
-    jobs = [(s, a.attempts, s < a.curve_seeds) for s in range(a.seeds)]
+    jobs = [(s, a.attempts, s < a.curve_seeds) for s in range(a.seed_start, a.seed_start + a.seeds)]
     with ProcessPoolExecutor(a.workers) as ex:
         for r, c in ex.map(run_seed, jobs):
             rows += r; curves += c; print("  seed done (%.0fs)" % (time.time() - t0), flush=True)

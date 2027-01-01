@@ -1,3 +1,0 @@
-=== exp05_ablations === {'time': '2027-01-01 20:37:47 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '0ac93fb6e38ab95c2536ffa1c44e205638ca1ac2', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'attempts': 2000, 'workers': 1, 'curve_seeds': 3, 'tag': ''}
-  seed done (1591s)
-  seed done (3133s)
