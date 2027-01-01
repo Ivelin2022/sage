@@ -351,12 +351,104 @@ that single-sample mutations can flip without generalising. Directedness is wort
 mutations at 100 slots and +0.6 pp at 500. Evolution on top of k-means is +1.0 pp (100) and +0.5 pp
 (500), still below plain LVQ1 from the SAGE memory.
 
-FASHION_INCR_PENDING
+**Class-incremental Fashion-MNIST** (`results/exp04_fashion_incremental_runs.csv`, same protocol as
+Section 8, 10 random + 10 adversarial orderings):
+
+| method | final % (random) | first-task % | BWT | final % (adversarial) | first-task % |
+|---|---|---|---|---|---|
+| SAGE | 73.91 ± 1.07 | 66.8 | −12.0 | 74.12 | 83.8 |
+| NCM-multi | 78.01 ± 0.66 | 71.4 | −10.0 | 78.52 | 86.3 |
+| **KMeans** | **79.33 ± 0.48** | 72.8 | −9.6 | **79.27** | 86.5 |
+| KMeans (+buffer bytes as slots) | 80.14 ± 0.48 | 75.1 | −9.0 | 79.78 | 86.5 |
+| Replay (200) | 75.53 ± 1.64 | 64.2 | −24.0 | 75.06 | 82.5 |
+| LVQ1 on each task | 77.08 ± 1.05 | 54.2 | −19.0 | 76.55 | 70.6 |
+| SAGE + random mutations | 75.77 ± 0.70 | 59.5 | −14.5 | 77.03 | 81.3 |
+| SAGE + EDDN attract | 74.93 ± 1.18 | 58.1 | −16.7 | 74.42 | 78.2 |
+| SAGE + all 7, no protection | 56.73 ± 5.04 | 15.7 | −47.4 | 44.36 | 30.2 |
+| SAGE + all 7, old classes frozen | 72.43 ± 2.21 | 51.4 | −20.3 | 70.72 | 72.1 |
+| SAGE + Full, buffer constraint | 62.48 ± 3.46 | 33.2 | −39.8 | 60.57 | 62.1 |
+| SAGE + Full, buffer + frozen | 72.44 ± 2.87 | 50.3 | −21.7 | 69.78 | 72.4 |
+
+With overlapping classes the incremental result turns negative for every evolved variant. Even the
+attract-only rule, which never modifies an old class's slots, lowers first-task accuracy from 67 % to
+58 %: the errors it repairs are new-class samples captured by old-class prototypes, and the repair moves
+new-class prototypes *into* the old classes' regions, where they then capture old-class test items.
+This is interference, not overwriting, and no slot-level protection (freezing) can stop it; only
+old-class data in the selection set could, and five samples per class are not enough. LVQ1 run on each
+task shows the same failure (first task 54 %). Per-class k-means, which ignores the other classes
+entirely, forgets least (BWT −9.6) and wins by 4–6 pp. **Conclusion for the continual setting: an
+error-driven rule that sees only the current task's data trades old-class accuracy for new-class
+accuracy by construction; "protection" that works needs old-class data, at which point the same
+memory spent on k-means prototypes is worth more.**
+
 
 
 ## 11. Robustness: noise and covariate shift (exp07)
 
-ROBUSTNESS_PENDING
+MNIST, 100 slots, 10 seeds (`results/exp07_robustness_runs.csv`, figure `results/figures/fig_robustness.png`).
+
+**A. Symmetric label noise in the training and validation labels** (test labels clean):
+
+| method | 0 % | 10 % | 20 % | drop at 20 % |
+|---|---|---|---|---|
+| SAGE | 86.69 | 84.67 | 78.92 | −7.8 |
+| NCM-multi | 91.62 | 88.93 | 85.13 | −6.5 |
+| KMeans | 92.13 | 91.27 | 89.72 | −2.4 |
+| LVQ1 | 91.84 | 91.77 | 91.56 | −0.3 |
+| GLVQ | 91.84 | 91.89 | 91.64 | −0.2 |
+| SAGE + EDDN attract | 90.83 | 89.82 | 88.59 | −2.2 |
+| SAGE + Full | 90.24 | 89.19 | 86.76 | −3.5 |
+
+Selection on a (noisy) validation set makes evolution about as noise-tolerant as k-means and much more
+than SAGE's online write (a mislabelled sample is accepted as a mutation only if it helps on 10k
+validation items, most of which are correctly labelled). LVQ1 and GLVQ are almost unaffected: their
+attract/repel steps on mislabelled items cancel in expectation under a decaying rate.
+
+**B. Gaussian noise added to the test features** (noise vector norm ≈ s, features unit-norm; models trained clean):
+
+| method | s = 0 | 0.1 | 0.2 | 0.4 |
+|---|---|---|---|---|
+| SAGE | 86.69 | 82.36 | 68.30 | 38.74 |
+| NCM-multi | 91.62 | 87.59 | 72.88 | 40.81 |
+| KMeans | 92.13 | 88.15 | 73.72 | 41.23 |
+| LVQ1 | 91.84 | 88.03 | 73.78 | 41.37 |
+| GLVQ | 91.84 | 87.88 | 73.25 | 40.86 |
+| SAGE + EDDN attract | 90.83 | 85.14 | 67.88 | 36.87 |
+| SAGE + Full | 90.24 | 84.89 | 67.79 | 36.77 |
+
+Evolved memories are *less* robust to input perturbation than any baseline: at s = 0.2 they lose
+23 pp against 18 pp for k-means, and fall below the un-evolved SAGE memory. Error-driven mutation moves
+prototypes toward the samples that were hardest, i.e. toward class boundaries, so the resulting
+decision regions have smaller margins. LVQ/GLVQ move prototypes toward boundaries too but with a decaying
+step averaged over every sample, and keep k-means-like robustness. This is a cost of the mechanism that
+the accuracy tables do not show.
+
+**C. Covariate shift with online adaptation.** Phase 1: clean MNIST (half the training set). Phase 2: a
+stream of the other half with every image rolled 3 px right and 3 px down, same PCA. Each method adapts
+with its own bounded state only (evolution variants additionally keep 50 phase-1 validation samples, bytes
+counted); accuracy on the clean and on the shifted test set after phase 2:
+
+| method | clean before | shifted before | clean after | shifted after | harmonic mean |
+|---|---|---|---|---|---|
+| SAGE (keeps writing) | 86.9 | 14.3 | 84.2 | 57.2 | 68.0 |
+| **NCM-multi (keeps averaging)** | 91.3 | 14.4 | 89.6 | 78.2 | **83.5** |
+| KMeans, frozen | 91.8 | 15.2 | 91.8 | 15.2 | 26.1 |
+| KMeans, refit on phase 2 only | 91.8 | 15.2 | 8.2 | 91.9 | 15.0 |
+| LVQ1 (continues) | 91.6 | 15.9 | 86.8 | 78.8 | 82.6 |
+| SAGE + EDDN attract (write, then evolve) | 90.3 | 14.1 | 84.6 | 70.2 | 76.6 |
+| SAGE + Full (all ops, buffer constraint) | 90.5 | 13.8 | 79.7 | 80.2 | 79.8 |
+| SAGE + Full without repel/redistribute | 90.5 | 13.8 | 79.7 | 80.8 | 80.1 |
+
+The v25 paper hypothesised that SAGE's constant-step EMA should adapt better to drift than k-means'
+running mean. The test says otherwise: online per-class k-means (NCM-multi) adapts to the shifted stream
+*and* keeps the clean accuracy best (89.6 / 78.2), because a running mean with thousands of counts
+moves each centroid to the mixture of old and new modes, while SAGE's merge threshold routes most shifted
+samples to new slots that evict old ones (57 % shifted, 84 % clean). Evolution on top of SAGE's write
+raises shifted accuracy to 70–81 % at a cost of 5 pp clean accuracy, ending below NCM-multi and LVQ1 on
+both axes. The structural operators add nothing over attract/split/merge here. Batch k-means cannot adapt
+without refitting, and refitting on the new stream alone forgets everything, which is the case for an
+online rule; but the online rule that wins is the simplest one.
+
 
 ## 12. Limited memory (exp03 `--caps 20,50`)
 

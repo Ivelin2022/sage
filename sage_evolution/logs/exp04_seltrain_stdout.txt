@@ -1,0 +1,1 @@
+=== exp04_mnist_incremental_seltrain === {'time': '2027-01-01 23:14:58 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '673d4ca0a37551e86ba14a5875f876fb1e8cfeac', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'attempts': 500, 'workers': 3, 'tag': '_seltrain'} BUF_PER_CLASS 5 SEL train
