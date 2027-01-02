@@ -212,7 +212,10 @@ def load_split(name="mnist", dim=64, n_val=10000, seed=0, n_train=None):
     if n_train is not None and n_train < len(ytr):
         Xtr_raw, _, ytr, _ = train_test_split(
             Xtr_raw, ytr, train_size=n_train, random_state=seed, stratify=ytr)
-    (Xtr, Xva, Xte), _ = pca_features(Xtr_raw, [Xtr_raw, Xva_raw, Xte_raw], dim, seed)
+    if dim is None or dim >= Xtr_raw.shape[1]:   # no PCA: unit-normalised raw inputs
+        Xtr, Xva, Xte = _unit(Xtr_raw), _unit(Xva_raw), _unit(Xte_raw); dim = Xtr_raw.shape[1]
+    else:
+        (Xtr, Xva, Xte), _ = pca_features(Xtr_raw, [Xtr_raw, Xva_raw, Xte_raw], dim, seed)
     return dict(Xtr=Xtr, ytr=ytr, Xva=Xva, yva=yva, Xte=Xte, yte=yte,
                 dim=dim, n_classes=N_CLASSES[split_name(name)[0]], name=name)
 

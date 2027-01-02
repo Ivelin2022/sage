@@ -33,7 +33,7 @@ from .memory import unit
 
 ALL_OPS = ("attract", "repel", "attract_repel", "replace", "split", "merge",
            "redistribute")
-EXTRA_OPS = ("attract_centroid",)
+EXTRA_OPS = ("attract_centroid", "attract_repel_adaptive", "batch_pair")
 STRUCT_OPS = ("split", "merge", "redistribute")
 
 
@@ -125,7 +125,7 @@ class Evolver:
                  directed=True, n_candidates=1, select_mode="acc_margin",
                  protect=(), delta=0.0, seed=0, batch=2048, refresh=25,
                  min_slots=1, frozen=(), util_mode="batch", balanced=False,
-                 fitness="acc", Xconf=None, yconf=None, min_gain=0.0):
+                 fitness="acc", Xconf=None, yconf=None, min_gain=0.0, anchor_tau=None):
         """protect : classes whose selection-set accuracy may not drop by > delta
         frozen    : classes whose slots may not be modified or re-assigned at all
                     (zero-buffer structural forgetting protection)
@@ -138,12 +138,22 @@ class Evolver:
         Xconf     : optional confirmation set: a candidate that wins on the selection
                     set is kept only if it does not lose on the confirmation set
                     (two-stage acceptance against the winner's curse)
-        min_gain  : minimum primary-fitness gain required for acceptance"""
+        min_gain  : minimum primary-fitness gain required for acceptance
+        anchor_tau: trust region for previously learned prototypes: every slot that is
+                    used at construction time is anchored to a snapshot of its key; a
+                    mutation is rejected if any anchored slot would be re-labelled,
+                    freed, or moved to cosine < anchor_tau from its anchor (tau = 1 is
+                    'frozen'; tau < 1 allows bounded boundary refinement without any
+                    stored samples). Used for class-incremental protection."""
         self.mem = mem; self.Xtr = Xtr; self.ytr = ytr
         self.ev = Evaluator(mem, Xsel, ysel, balanced=balanced, fitness=fitness)
         self.conf = Evaluator(mem, Xconf, yconf, fitness=fitness) if Xconf is not None else None
         self.conf_fit = self.conf.current() if self.conf is not None else None
         self.min_gain = min_gain
+        self.anchor_tau = anchor_tau
+        self.anchor = mem.key[mem.used].copy() if anchor_tau is not None else None
+        self.anchor_slots = np.where(mem.used)[0] if anchor_tau is not None else None
+        self.anchor_label = mem.label[mem.used].copy() if anchor_tau is not None else None
         self.frozen = set(frozen); self.util_mode = util_mode
         self.ops = tuple(ops); self.alpha = alpha; self.directed = directed
         self.n_candidates = n_candidates; self.select_mode = select_mode
@@ -175,6 +185,15 @@ class Evolver:
             if pu.size:
                 pj = int(pu[int(np.argmax(self.mem.key[pu] @ self.Xtr[i]))])
                 self._err_p.setdefault(pj, []).append(i)
+        # arrays of (sample, nearest-correct slot, wrong winner) for the batch operator
+        ei = np.array([e[0] for e in self.errors], int)
+        self._err_i = ei
+        self._err_w = np.array([e[2] for e in self.errors], int)
+        ep = np.full(len(ei), -1, int)
+        for pj, lst in self._err_p.items():
+            pos = {int(i): k for k, i in enumerate(ei)}
+            for i in lst: ep[pos[int(i)]] = pj
+        self._err_pp = ep
         util = np.zeros(self.mem.capacity)
         np.add.at(util, win[~wrong], 1)             # correct wins = usefulness
         if self.util_mode == "lifetime":
@@ -215,7 +234,19 @@ class Evolver:
         if cand is not None and self.frozen:
             if any(int(self.mem.label[s]) in self.frozen for s in cand[0]):
                 return None                          # would touch a frozen class
+        if cand is not None and self.anchor is not None and not self._within_anchor(cand):
+            return None
         return cand
+
+    def _within_anchor(self, cand):
+        slots, keys, labels, used = cand
+        pos = {int(s): k for k, s in enumerate(self.anchor_slots)}
+        for s, k, l, u in zip(slots, keys, labels, used):
+            j = pos.get(int(s))
+            if j is None: continue                   # a slot learned in this task: free
+            if (not u) or int(l) != int(self.anchor_label[j]): return False
+            if float(k @ self.anchor[j]) < self.anchor_tau - 1e-12: return False
+        return True
 
     def _propose(self, op):
         mem = self.mem; a = self.alpha
@@ -230,6 +261,40 @@ class Evolver:
             idx = self._err_p.get(p, []) if self.directed else []
             xc = unit(self.Xtr[idx].mean(0)) if len(idx) else x
             return self._cand([p], [unit((1 - a) * mem.key[p] + a * xc)])
+        if op == "attract_repel_adaptive":
+            # LVQ2.1 pair step with a self-adapted step size: alpha is drawn log-uniformly
+            # in [0.05, 1]; with several candidates per attempt the selection picks the
+            # step size (ES-style step-size adaptation without a learned sigma)
+            if p < 0 or w < 0: return None
+            a2 = float(np.exp(self.rng.uniform(np.log(0.05), np.log(1.0))))
+            return self._cand([p, w], [unit((1 - a2) * mem.key[p] + a2 * x),
+                                       unit(mem.key[w] - a2 * (x - mem.key[w]))])
+        if op == "batch_pair":
+            # every error of the current pool pulls its nearest correct prototype and
+            # pushes its wrong winner at once (the mean direction per prototype), with a
+            # step eta = alpha * 2^u, u ~ U(-2, 1): a batch, error-directed LVQ2.1 step
+            # proposed as a single mutation and accepted or rejected as a whole
+            if self.errors is None or len(self.errors) == 0: return None
+            eta = a * float(2.0 ** self.rng.uniform(-2.0, 1.0))
+            ei, ep, ew = self._err_i, self._err_pp, self._err_w
+            if not self.directed:
+                # undirected control: as many random batch samples, each pulling a random
+                # same-class prototype and pushing a random other-class prototype
+                ei = self.rng.choice(self.batch_idx, len(ei), replace=False) if len(ei) <= len(self.batch_idx) else self.batch_idx
+                yi = self.ytr[ei]
+                ep = np.array([self.rng.choice(mem.pool(c)[mem.used[mem.pool(c)]]) if mem.used[mem.pool(c)].any() else -1 for c in yi], int)
+                others = [np.where(mem.used & (mem.label != c))[0] for c in range(mem.n_classes)]
+                ew = np.array([self.rng.choice(others[c]) for c in yi], int)
+            Xe = self.Xtr[ei]
+            delta = np.zeros_like(mem.key); cnt = np.zeros(mem.capacity)
+            okp = ep >= 0
+            np.add.at(delta, ep[okp], Xe[okp] - mem.key[ep[okp]]); np.add.at(cnt, ep[okp], 1)
+            np.add.at(delta, ew, -(Xe - mem.key[ew])); np.add.at(cnt, ew, 1)
+            slots = np.where(cnt > 0)[0]
+            if slots.size == 0: return None
+            keys = mem.key[slots] + eta * delta[slots] / cnt[slots, None]
+            keys /= np.linalg.norm(keys, axis=1, keepdims=True) + 1e-12
+            return self._cand(slots, keys)
         if op == "repel":
             if w < 0: return None
             return self._cand([w], [unit(mem.key[w] - a * (x - mem.key[w]))])
@@ -320,7 +385,7 @@ class Evolver:
                 self.conf_fit = cf
             self.ev.apply(*best)
             slots = best[0]
-            self.mem.cnt[slots] = np.where(best_op in ("attract", "repel", "attract_repel"),
+            self.mem.cnt[slots] = np.where(best_op in ("attract", "repel", "attract_repel", "attract_repel_adaptive", "batch_pair", "attract_centroid"),
                                            self.mem.cnt[slots] + 1, 1)
             self.fit = best_fit; accepted = True
             self.n_accept += 1; self.accepted_ops[best_op] += 1

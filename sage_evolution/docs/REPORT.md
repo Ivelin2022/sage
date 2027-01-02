@@ -714,6 +714,37 @@ prototypes need to travel far from their quantisation positions and a handful of
 steps per prototype cannot take them there. Whether the gap is a budget effect or a ceiling is the
 question of the budget study below.
 
+### CIFAR-10, pixels, offline comparison with the α sweep (exp03, seeds 0–9)
+
+Source: `results/exp03_cifar10_main_*`; test accuracy %, mean ± SD over 10 seeds.
+
+| method | 100 slots | 500 slots | note |
+|---|---|---|---|
+| SAGE (online write) | 27.98 ± 0.49 | 30.02 ± 0.46 | |
+| NCM-multi | 29.90 ± 0.46 | 32.79 ± 0.46 | |
+| **KMeans (per class)** | **31.59 ± 0.57** | **34.83 ± 0.26** | reference |
+| LVQ1, 3 epochs | **41.66 ± 0.48** | **44.30 ± 0.51** | rate on validation |
+| GLVQ, 3 epochs | 41.66 ± 0.40 | 42.81 ± 0.38 | rate on validation |
+| SAGE + random mutations | 33.63 ± 0.36 | 33.38 ± 0.77 | val-set selection |
+| SAGE + EDDN attract α 0.05 / 0.10 / 0.20 | 29.85 / 30.98 / 31.81 | 31.06 / 31.41 / 32.14 | |
+| SAGE + EDDN attract α 0.30 | 32.73 ± 0.32 | 32.59 ± 0.61 | the proposal |
+| SAGE + EDDN attract α 0.50 | 32.30 ± 0.49 | 33.12 ± 0.58 | |
+| SAGE + EDDN, accept-all | 32.78 ± 0.35 | 32.77 ± 0.52 | no rollback |
+| SAGE + all 7 operators | 33.13 ± 0.34 | 33.09 ± 0.65 | |
+| SAGE + Full (4 cand., per-class no-regression) | 29.31 ± 0.41 | 31.30 ± 0.42 | acceptance 0.03 / 0.15 |
+| KMeans + Full | 32.03 ± 0.60 | 35.32 ± 0.36 | |
+
+Three things differ from MNIST. (i) Small α now *hurts*: α = 0.05–0.10 ends below k-means at both
+capacities, because a 5 % step towards one error sample is accepted on the 10k validation set as often
+as a useful one (acceptance 0.2–0.4) and the accepted small steps drift the prototypes without
+improving them; α = 0.3–0.5 is best, the opposite of the low-α preference on MNIST. (ii) Random
+mutations are as good as or better than error-directed ones (33.6 vs 32.7 at 100 slots). (iii) The
+validation/test gap of every evolved model is 4–6 pp (e.g. 37.2 val vs 32.7 test for α = 0.3), twice the
+MNIST gap: with 30 % accuracy, 10k validation items and 2000 greedy accept/reject decisions, the
+selection set is over-fitted badly, and the per-class no-regression constraint of "Full" rejects 97 %
+of proposals and leaves the memory near its starting point. LVQ1 and GLVQ with three epochs are 8–10 pp
+above everything evolutionary at both capacities.
+
 CIFAR_MORE_PENDING
 
 ## 11. Robustness: noise and covariate shift (exp07)

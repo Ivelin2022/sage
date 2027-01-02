@@ -1,0 +1,1 @@
+=== exp06_confirm_cifar100_cap500 === {'time': '2027-01-02 07:58:49 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '0cc6c992f253b193954058b17f615c0cf6c72643', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'seed_start': 100, 'cap': 500, 'dataset': 'cifar100', 'workers': 4}

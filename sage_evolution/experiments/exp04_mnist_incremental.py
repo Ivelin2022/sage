@@ -53,6 +53,14 @@ def run_one(args):
     names = ["SAGE", "NCM-multi", "KMeans", "KMeans(+buf)", "SGD-MLP", "Replay", "LVQ1(task)",
              "SAGE+Rand", "SAGE+EDDN", "SAGE+Struct", "SAGE+Struct-frozen",
              "SAGE+Full-noprotect", "SAGE+Full", "SAGE+Full-frozen"]
+    if os.environ.get("SE_ANCHOR", "0") == "1":
+        # anchor variants: the old-class prototypes themselves (a snapshot taken at the
+        # start of each task) serve as a zero-storage pseudo-rehearsal set: a mutation is
+        # kept only if every old prototype key is still classified as its own class.
+        # v2 = second-generation operators (adaptive pair step + batch pair step).
+        names = ["SAGE", "KMeans", "LVQ1(task)", "SAGE+Full-noprotect", "SAGE+Full-frozen",
+                 "SAGE+Full-anchor.9", "SAGE+v2-noprotect", "SAGE+v2-frozen", "SAGE+v2-anchor.97",
+                 "SAGE+v2-anchor.9", "SAGE+v2-anchor.8"]
     buf_slots = BUF_PER_CLASS * N_CLASSES
     mems = {n: M.PrototypeMemory(dim, CAP, N_CLASSES) for n in names
             if n not in ("SGD-MLP", "Replay", "KMeans(+buf)")}
@@ -63,6 +71,7 @@ def run_one(args):
     R = {n: np.zeros((T, T)) for n in names}
     wall = {n: 0.0 for n in names}; dots = {n: 0 for n in names}; acc_rate = {n: [] for n in names}
     full = dict(ops=E.ALL_OPS, alpha=ALPHA, n_candidates=4, util_mode="lifetime", balanced=True)
+    V2 = E.ALL_OPS + ("attract_repel_adaptive", "batch_pair")
     evo_cfg = {
         "SAGE+Rand": dict(ops=("attract",), alpha=ALPHA, directed=False),
         "SAGE+EDDN": dict(ops=("attract",), alpha=ALPHA),
@@ -71,6 +80,12 @@ def run_one(args):
         "SAGE+Full-noprotect": dict(full),
         "SAGE+Full": dict(full, protect=True, delta=0.0),                      # buffer-based protection
         "SAGE+Full-frozen": dict(full, protect=True, delta=0.0, freeze=True),  # both
+        "SAGE+Full-anchor.9": dict(full, anchor=0.9),
+        "SAGE+v2-noprotect": dict(full, ops=V2),
+        "SAGE+v2-frozen": dict(full, ops=V2, freeze=True),
+        "SAGE+v2-anchor.97": dict(full, ops=V2, anchor=0.97),
+        "SAGE+v2-anchor.9": dict(full, ops=V2, anchor=0.9),
+        "SAGE+v2-anchor.8": dict(full, ops=V2, anchor=0.8),
     }
     uses_buffer = {n for n, c in evo_cfg.items() if c.get("protect")}
     seen = []
@@ -103,10 +118,11 @@ def run_one(args):
                 cfg = dict(evo_cfg[n])
                 protect = old if cfg.pop("protect", False) else ()
                 frozen = old if cfg.pop("freeze", False) else ()
+                anchor = cfg.pop("anchor", None)
                 if n not in uses_buffer:                 # selection on current task only
                     Xsel, ysel = Xs0, ys0
                 ev = E.Evolver(mem, Xw, yw, Xsel, ysel, seed=seed + t, protect=protect,
-                               frozen=frozen, **cfg)
+                               frozen=frozen, anchor_tau=anchor if (anchor and old) else None, **cfg)
                 ev.run(n_attempts)
                 s = ev.summary(); dots[n] += s["dots"]; acc_rate[n].append(s["accept_rate"])
                 # keep BUF_PER_CLASS held-out samples per new class for future protection
@@ -147,7 +163,7 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
-    name = "exp04_%s_incremental" % DATASET + a.tag
+    name = "exp04_%s_incremental" % DATASET + a.tag + ("_anchor" if os.environ.get("SE_ANCHOR", "0") == "1" else "")
     tee = Tee(os.path.join(LOGS, name + ".log"))
     print("=== %s ===" % name, provenance(), vars(a), "BUF_PER_CLASS", BUF_PER_CLASS, "SEL", SEL)
     jobs = [(s, False, a.attempts) for s in range(a.seeds)] + [(s, True, a.attempts) for s in range(a.seeds)]

@@ -74,6 +74,8 @@ def main():
             rows += r; curves += c
             print("  %s seed %d done (%.0fs): " % (r[0]["dataset"], r[0]["seed"], time.time() - t0) +
                   " | ".join("%s %.4f" % (x["method"], x["test_acc"]) for x in r), flush=True)
+            write_csv(rows, os.path.join(RESULTS, name + "_runs.csv"))          # partial save after every seed
+            write_csv(curves, os.path.join(RESULTS, name + "_curves.csv"))
     write_csv(rows, os.path.join(RESULTS, name + "_runs.csv")); write_csv(curves, os.path.join(RESULTS, name + "_curves.csv"))
     print("\n--- test accuracy (mean over seeds) ---")
     for d in a.datasets.split(","):

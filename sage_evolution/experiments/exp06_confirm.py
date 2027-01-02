@@ -72,6 +72,7 @@ def main():
             for k, v in p.items(): preds.setdefault(k, []).append(v)
             print("  seed %d done (%.0fs): " % (r[0]["seed"], time.time() - t0) +
                   " | ".join("%s %.4f" % (x["method"], x["test_acc"]) for x in r), flush=True)
+            write_csv(rows, os.path.join(RESULTS, name + "_runs.csv"))          # partial save after every seed
     write_csv(rows, os.path.join(RESULTS, name + "_runs.csv"))
     np.savez_compressed(os.path.join(RESULTS, name + "_preds.npz"), yte=np.array(ytes), **{k: np.array(v) for k, v in preds.items()})
     methods = list(dict.fromkeys(r["method"] for r in rows))
