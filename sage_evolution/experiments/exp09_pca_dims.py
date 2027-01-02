@@ -72,6 +72,7 @@ def main():
             rows += r
             print("  dim %d seed %d done (%.0fs): " % (r[0]["dim"], r[0]["seed"], time.time() - t0) +
                   " | ".join("%s %.4f" % (x["method"], x["test_acc"]) for x in r), flush=True)
+            write_csv(rows, os.path.join(RESULTS, name + "_runs.csv"))          # partial save after every job
     write_csv(rows, os.path.join(RESULTS, name + "_runs.csv"))
     methods = list(dict.fromkeys(r["method"] for r in rows))
     print("\n--- test accuracy % (mean over seeds) by PCA dimension ---")

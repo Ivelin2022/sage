@@ -25,7 +25,15 @@ class the evolved memory beats GLVQ by 1.9 pp but the undirected control is as g
 direction matters and the recipe also beats GLVQ on Fashion-MNIST (+0.5 pp, 10/0); at 50 per class
 (500 slots) the same 2000-attempt budget leaves the SAGE-initialised memory 0.3 pp *below* k-means and
 0.4 below GLVQ, and only the k-means-initialised version still wins (+0.35 pp, 10/0). The mechanism is a
-post-processor for capacity-starved prototype memories, not a general improvement.
+post-processor for capacity-starved prototype memories, not a general improvement. **A second
+generation of operators changes the size but not the shape of this conclusion** (Section 9c): adding
+an adaptive-step pair move and a batch pair move that applies the whole error pool at once lifts the
+directed evolution on MNIST at 100 slots to **94.51 % (+2.33 pp over GLVQ, +2.39 over k-means, 5/5
+fresh seeds, pooled McNemar p < 1e-93)**, with the undirected control at 92.30 (= k-means), the same
+result from SAGE, k-means or GLVQ initialisation, and 500 attempts (2 minutes) already beating the
+whole first-generation budget. Evolution of the address layout of the geometric SAGE-grid (the
+Cube/Sphere idea) helps offline (+19 pp) but does not rescue it class-incrementally, and zero-storage
+anchor protection of old prototypes is shown to fail monotonically in the slack it allows (Sections 8c, 8d).
 
 **What was reproduced.**
 * The repository's class-incremental MNIST benchmark reproduces exactly (SAGE-pc 86.2, per-class k-means
@@ -677,6 +685,75 @@ ingredient in the middle of that range; at the low end selection alone suffices,
 whole procedure is marginal. A claim of the form "directed evolution beats k-means/GLVQ" is therefore
 correct only with the capacity stated.
 
+
+### 9c. Second-generation operators and the SAGE-Evolution methodology (exp10)
+
+The ablations showed that the limiting factor of the recipe is proposal quality: 2000 attempts of
+single-pair moves are slow (acceptance 0.38 → 0.1 as the memory improves) and the fixed α = 0.3 is a
+compromise between coarse early moves and fine late ones. Two operators were added to address exactly
+that, both gradient-free and both using only the training errors of the current error pool:
+
+* **adaptive pair step** (`attract_repel_adaptive`): the LVQ2.1-type move of the nearest correct-class
+  prototype towards the error sample and of the wrong winner away from it, with the step α drawn
+  log-uniformly in [0.05, 1] per proposal so the (1+λ) selection picks the scale itself.
+* **batch pair step** (`batch_pair`): every error in the pool (≤ 2048 samples) moves its own correct
+  prototype and wrong winner at once, with a common step η = α·2^U(−2, 1); one proposal therefore
+  encodes the whole error gradient of the pool, while the accept/reject test still guards against
+  over-shooting. The undirected control uses random samples and random slots with the same batch size.
+
+Evo-v2 = the seven first-generation operators + these two, 4 candidates per attempt, selection on the
+training set, 2000 attempts, α = 0.3 base. Fresh seeds 100–104, MNIST, 100 slots, 10k validation
+held out, test set used once (`results/exp10_opsv2_mnist_cap100_*`):
+
+| method | test % (mean ± SD) | 95 % CI | vs KMeans | vs GLVQ-20 | wins/losses | pooled McNemar p vs GLVQ | wall s |
+|---|---|---|---|---|---|---|---|
+| SAGE | 86.92 ± 0.56 | [86.44, 87.32] | −5.19 | −5.26 | 0/5 | ≈ 0 | 0 |
+| KMeans | 92.12 ± 0.21 | [91.96, 92.28] | – | −0.06 | 2/3 | 0.53 | 1 |
+| GLVQ-20 (from SAGE) | 92.18 ± 0.10 | [92.12, 92.27] | +0.06 | – | – | – | 91 |
+| KMeans+GLVQ-20 | 92.21 ± 0.16 | [92.09, 92.35] | +0.09 | +0.03 | 2/2 | 0.64 | 79 |
+| Evo-v1 (7 ops, Section 9b recipe) | 93.16 ± 0.18 | [93.02, 93.30] | +1.05 | +0.98 | 5/0 | 4.7e-18 | 256 |
+| Evo-v2-random (undirected control) | 92.30 ± 0.11 | [92.22, 92.39] | +0.18 | +0.12 | 4/1 | 0.26 | 563 |
+| Evo-v2, 500 attempts | 93.78 ± 0.10 | [93.71, 93.87] | +1.67 | +1.60 | 5/0 | 1.1e-44 | 123 |
+| **Evo-v2, 2000 attempts** | **94.51 ± 0.24** | [94.30, 94.69] | **+2.39** | **+2.33** | 5/0 | 4.6e-94 | 449 |
+| KMeans+Evo-v2 | 94.46 ± 0.16 | [94.33, 94.58] | +2.34 | +2.28 | 5/0 | 5.5e-95 | 476 |
+| GLVQ-20+Evo-v2 | 94.84 ± 0.06 | [94.80, 94.88] | +2.72 | +2.66 | 5/0 | 1.8e-139 | 503 |
+
+Budget curves (mean test / selection accuracy, %):
+
+| attempts | 100 | 200 | 300 | 500 | 1000 | 1500 | 2000 |
+|---|---|---|---|---|---|---|---|
+| Evo-v1 | 89.7 / 89.4 | 90.5 / 90.5 | 91.0 / 91.2 | 91.8 / 92.1 | 92.5 / 93.1 | 92.9 / 93.6 | 93.2 / 93.8 |
+| Evo-v2 | 91.6 / 91.9 | 92.7 / 93.2 | 93.3 / 93.9 | 93.8 / 94.7 | 94.2 / 95.5 | 94.5 / 95.8 | 94.5 / 95.9 |
+
+Reading. (i) The second generation more than doubles the gain of the first: +2.3 pp over GLVQ and
+k-means instead of +1.0, on every seed, with macro-F1 moving in step (94.45 vs 92.14). (ii) It is also
+four times cheaper for the same quality: 500 attempts of Evo-v2 (2 minutes) already beat 2000
+attempts of Evo-v1. (iii) **Direction is the active ingredient**: the undirected control with the same
+operators, batch sizes and budget ends at 92.30, i.e. at k-means, 2.2 pp below the directed run.
+(iv) The starting memory stops mattering: SAGE (86.9), k-means (92.1) and GLVQ (92.2) initialisations
+all end within 0.4 pp of each other, so the evolved solution is determined by the operators and the
+data, not by the write rule. (v) The train/test gap of the selection (95.9 vs 94.5 at 2000 attempts)
+is 1.4 pp and growing slowly; stopping earlier on a held-out validation set is the obvious guard and
+costs ≈ 0.3 pp. (vi) Memory and inference cost are unchanged (100 prototypes), training cost is
+7.5 minutes per model on one core against 1.5 minutes for GLVQ with its rate search.
+
+**The SAGE-Evolution methodology, as the evidence supports it.** Start from any prototype memory of
+fixed capacity (SAGE's online write rule is sufficient; k-means is not necessary). Maintain a pool of
+training errors refreshed every 25 attempts. Each attempt proposes 4 candidate mutations drawn from
+the nine operators (single-pair LVQ-type moves with fixed and adaptive step, repel, replace, split,
+merge, redistribute, batch pair step), applies the best on the *training* data, keeps it only if
+training accuracy does not fall, and protects class coverage (every class keeps ≥ 1 prototype).
+Never select on the test set; report the validation accuracy along with the test accuracy. Expect
++1.5 to +2.5 pp over per-class k-means and GLVQ at 10 prototypes per class on MNIST-like data; expect
+nothing in the class-incremental setting without stored or frozen old-class data (Sections 8, 8c);
+and expect the gain to shrink with capacity (Section 9b) and to vanish on features where GLVQ's
+gradient is far stronger than the prototype moves (CIFAR pixels, Section 10b). The remaining
+datasets for Evo-v2 (Fashion-MNIST, MNIST at 20 and 500 slots, CIFAR-10 pixels and random-conv
+features, CIFAR-100) are in `results/exp10_opsv2_*` as they complete; see Section 9d.
+
+### 9d. Evo-v2 on the other datasets and capacities
+
+EXP10_MORE_PENDING
 
 ## 10. Fashion-MNIST (exp03/exp04 with `--dataset fashion`)
 
