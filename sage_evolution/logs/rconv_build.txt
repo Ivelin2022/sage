@@ -1,0 +1,10 @@
+cifar10 rconv (50000, 1024) (10000, 1024) 139s
+cifar100 rconv (50000, 1024) (10000, 1024) 146s
+  cifar10_rc sage      cap100 acc 0.3591
+  cifar10_rc ncm_multi cap100 acc 0.3898
+  cifar10_rc kmeans    cap100 acc 0.4250
+  19s
+  cifar100_rc sage      cap500 acc 0.1326
+  cifar100_rc ncm_multi cap500 acc 0.1604
+  cifar100_rc kmeans    cap500 acc 0.1666
+  13s

@@ -1,0 +1,1 @@
+=== exp08_cifar_budget === {'time': '2027-01-02 07:07:09 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '8c534fe61fba2417d5f089990c6e1f3f7eb708a5', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 3, 'seed_start': 100, 'datasets': 'cifar10,cifar10_rc', 'cap': 100, 'attempts': 8000, 'every': 500, 'workers': 2, 'tag': ''}

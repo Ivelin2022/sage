@@ -671,6 +671,51 @@ memory spent on k-means prototypes is worth more.**
 
 
 
+## 10b. CIFAR-10 and CIFAR-100 (exp06/exp03/exp04/exp08 with `--dataset cifar10[_rc]`, `cifar100[_rc]`)
+
+The CIFAR archives became downloadable late in the study (the official host was allowed on request;
+SHA-256 of both tarballs verified against the published values before unpickling). Two frozen feature
+types are used, both fitted without labels on the official training images only and reduced to the
+same 64 dimensions as everywhere else in this report:
+
+* **pixels**: PCA-64 of the raw 3072-d pixels, the protocol of every other dataset here;
+* **rc** (random-conv): a single layer of 256 k-means filters on whitened 6×6 patches with a soft
+  threshold and quadrant sum-pooling (Coates, Ng & Lee 2011), 1024-d, then PCA-64. This is the cheapest
+  label-free feature that makes CIFAR a non-trivial prototype problem; no pretrained network was
+  reachable from the sandbox.
+
+Absolute accuracies are low for every method on both (nearest-prototype classifiers on 64-d frozen
+features of natural images), so the numbers are only meaningful as comparisons between prototype
+placement methods at equal memory. That is the comparison this study is about.
+
+### CIFAR-10, pixels, 100 slots, 10 fresh seeds (exp06 protocol, Section 9b)
+
+Source: `results/exp06_confirm_cifar10_cap100_*`.
+
+| method | test % | SD | 95% CI | macro-F1 | vs k-means (pp) | wins/losses | val % | wall s |
+|---|---|---|---|---|---|---|---|---|
+| SAGE (original write) | 27.65 | 0.72 | [27.25, 28.10] | 27.5 | −3.71 | 0/10 | 27.46 | 0 |
+| KMeans (per class) | 31.35 | 0.62 | [31.00, 31.72] | 31.2 | 0 | – | 31.37 | 0 |
+| GLVQ-20 (from SAGE) | **42.37** | 0.48 | [42.07, 42.63] | 41.4 | **+11.01** | 10/0 | 42.06 | 44 |
+| KMeans+GLVQ-20 | **42.41** | 0.42 | [42.16, 42.65] | 41.4 | **+11.06** | 10/0 | 41.68 | 56 |
+| SAGE+Evo-random (control) | 36.24 | 0.41 | [35.99, 36.48] | 35.5 | +4.89 | 10/0 | 35.37 | 130 |
+| SAGE+Evo (directed) | 35.95 | 0.37 | [35.73, 36.17] | 35.3 | +4.59 | 10/0 | 35.58 | 152 |
+| KMeans+Evo (directed) | 36.40 | 0.46 | [36.11, 36.63] | 35.9 | +5.04 | 10/0 | 35.77 | 118 |
+
+Contrasts: SAGE+Evo − GLVQ-20 = **−6.42 (0/10)**; KMeans+Evo − KMeans+GLVQ-20 = −6.02 (0/10);
+SAGE+Evo − SAGE+Evo-random = −0.29 (4/6, Wilcoxon p = 0.13); KMeans+Evo − SAGE+Evo = +0.45 (8/2).
+
+This is the clearest negative result in the study. On overlapping natural-image classes the
+evolutionary post-processor does improve both initialisations by 4.6–5 pp within its 2000-attempt
+budget, but GLVQ's gradient moves the same 100 prototypes 11 pp in a quarter of the wall time, and the
+error-direction contributes nothing: the undirected control is as good (nominally 0.3 pp better).
+Everything that made the mechanism competitive on MNIST (Section 9b) is absent here, where the
+prototypes need to travel far from their quantisation positions and a handful of accepted LVQ-sized
+steps per prototype cannot take them there. Whether the gap is a budget effect or a ceiling is the
+question of the budget study below.
+
+CIFAR_MORE_PENDING
+
 ## 11. Robustness: noise and covariate shift (exp07)
 
 MNIST, 100 slots, 10 seeds (`results/exp07_robustness_runs.csv`, figure `results/figures/fig_robustness.png`).
@@ -878,11 +923,12 @@ pretrained features rather than PCA-64; those are listed under limitations.
 ## 15. Limitations and what was not done
 
 * **Features and datasets.** All image results use PCA-64 features fitted on the training split, as in
-  the repository, which caps every method (k-means at 92 % on MNIST, 79 % on Fashion-MNIST). CIFAR-10/100
-  were not run: the hosts that serve them (cs.toronto.edu, huggingface.co) are not reachable from this
-  sandbox. The scripts take a `--dataset` argument and a loader for CIFAR features would be the only
-  addition; on raw-pixel PCA features the absolute numbers would be low for every prototype method, and
-  frozen pretrained features would be the right setting.
+  the repository, which caps every method (k-means at 92 % on MNIST, 79 % on Fashion-MNIST, 31 % on
+  CIFAR-10 pixels, 42 % on CIFAR-10 random-conv features). CIFAR-10/100 were run only after the host
+  became reachable, with fewer protocols than MNIST (Section 10b) and without pretrained features, which
+  no reachable host served; frozen pretrained features would be the right setting for natural images
+  and would likely change the absolute level of every method but not, on the evidence of Section 10b,
+  the ordering between GLVQ and the evolutionary post-processor.
 * **Exploration touched test accuracy on one seed.** During development, probe runs on seed 0 printed
   test accuracy alongside selection accuracy (see `logs/` and the session record). The combined
   configuration was fixed before the 10-seed ablation and is confirmed on 30 fresh seeds (100–129) that

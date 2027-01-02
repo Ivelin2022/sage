@@ -29,10 +29,11 @@ experiments/
   exp03_mnist_main.py           offline MNIST / Fashion-MNIST comparison, alpha sweep, capacities
   exp04_mnist_incremental.py    class-incremental protocol (SAGE's) with CL metrics
   exp05_ablations.py            mechanism ablations + budget curves
+  exp06_confirm.py              confirmation of the ablation-selected configuration on fresh seeds
   exp07_robustness.py           label noise, feature noise, covariate shift with adaptation
   analyze.py                    statistical tables -> results/analysis.md
   make_plots.py                 figures -> results/figures/
-  run_queue.sh                  the sequence used to produce the results
+  run_queue*.sh                 the sequences used to produce the results (queues 4 and 5: CIFAR)
 results/                   CSV (one row per seed x method), JSON summaries, predictions (npz), figures
 logs/                      full stdout of every run
 ```
@@ -46,8 +47,14 @@ python experiments/exp02_pilot_digits.py
 python experiments/exp03_mnist_main.py --seeds 10 --caps 100,200,500
 python experiments/exp04_mnist_incremental.py --seeds 10
 python experiments/exp05_ablations.py --seeds 10
+python experiments/exp06_confirm.py --seeds 30 --cap 100            # --dataset fashion|cifar10|cifar10_rc|cifar100[_rc]
 python experiments/exp07_robustness.py --seeds 10
 python experiments/analyze.py && python experiments/make_plots.py
 ```
 MNIST and Fashion-MNIST are downloaded from the canonical IDX mirrors into
 `data_cache/` on first use (the test set is never used for any selection).
+CIFAR-10/100 need the official python tarballs in `data_cache/cifar/`
+(`cifar-10-python.tar.gz`, `cifar-100-python.tar.gz` from https://www.cs.toronto.edu/~kriz/;
+their SHA-256 is checked before unpickling). Dataset names: `cifar10`, `cifar100`
+(PCA-64 of raw pixels) and `cifar10_rc`, `cifar100_rc` (PCA-64 of frozen, label-free
+single-layer random-convolution features, built once per dataset and cached).
