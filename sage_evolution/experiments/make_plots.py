@@ -159,16 +159,15 @@ def fig_confirm():
     runs = [(d, c) for d, c in runs if os.path.exists(os.path.join(RESULTS, "exp06_confirm_%s_cap%d_runs.csv" % (d, c)))]
     if not runs: return
     order = ["KMeans", "GLVQ-20", "KMeans+GLVQ-20", "SAGE+Evo-random", "SAGE+Evo", "KMeans+Evo"]
-    fig, axes = plt.subplots(1, len(runs), figsize=(3.4 * len(runs) + 0.5, 3.0), squeeze=False)
+    fig, axes = plt.subplots(1, len(runs), figsize=(3.4 * len(runs) + 0.5, 3.3), squeeze=False)
     for ax, (d, c) in zip(axes[0], runs):
         df = pd.read_csv(os.path.join(RESULTS, "exp06_confirm_%s_cap%d_runs.csv" % (d, c)))
         ref = df[df.method == "KMeans"].test_acc.mean() * 100
-        dotplot(ax, df, "test_acc", order, "%s, %d slots, %d fresh seeds" % ("MNIST" if d == "mnist" else "Fashion-MNIST", c, df.seed.nunique()),
+        dotplot(ax, df, "test_acc", order, "%s, %d slots, %d fresh seeds\noriginal SAGE write: %.2f" % (
+            "MNIST" if d == "mnist" else "Fashion-MNIST", c, df.seed.nunique(), df[df.method == "SAGE"].test_acc.mean() * 100),
                 "test accuracy %", ref=ref)
         lo = df[df.method != "SAGE"].test_acc.min() * 100; hi = df.test_acc.max() * 100
-        ax.set_xlim(lo - 0.6, hi + 1.4)
-        ax.text(0.02, 0.02, "original SAGE write: %.2f" % (df[df.method == "SAGE"].test_acc.mean() * 100),
-                transform=ax.transAxes, fontsize=7.5, color=C["text2"])
+        ax.set_xlim(lo - 0.5, hi + 0.9)
     for ax in axes[0][1:]: ax.set_yticklabels([])
     fig.suptitle("Confirmation of the ablation-selected configuration on fresh seeds (100+)\n"
                  "dot = mean, bar = 95% bootstrap CI, dashed = per-class k-means; violet = directed evolution, yellow = undirected control",
