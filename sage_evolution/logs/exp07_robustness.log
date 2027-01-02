@@ -1,0 +1,53 @@
+=== exp07_robustness === {'time': '2027-01-01 22:59:57 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '673d4ca0a37551e86ba14a5875f876fb1e8cfeac', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'attempts': 2000, 'workers': 3, 'tag': ''}
+  noise job done (178s)
+  noise job done (178s)
+  noise job done (178s)
+  noise job done (342s)
+  noise job done (347s)
+  noise job done (357s)
+  noise job done (505s)
+  noise job done (517s)
+  noise job done (521s)
+  noise job done (615s)
+  shift job done (684s)
+  shift job done (685s)
+  shift job done (687s)
+  shift job done (757s)
+  shift job done (758s)
+  shift job done (758s)
+  shift job done (825s)
+  shift job done (827s)
+  shift job done (827s)
+  shift job done (880s)
+
+--- label_noise: test accuracy % (mean over 10 seeds) ---
+method       level=0.0 level=0.1 level=0.2
+SAGE             86.69     84.67     78.92
+NCM-multi        91.62     88.93     85.13
+KMeans           92.13     91.27     89.72
+LVQ1             91.84     91.77     91.56
+GLVQ             91.84     91.89     91.64
+SAGE+EDDN        90.83     89.82     88.59
+SAGE+Full        90.24     89.19     86.76
+
+--- feature_noise: test accuracy % (mean over 10 seeds) ---
+method       level=0.0 level=0.1 level=0.2 level=0.4
+SAGE             86.69     82.36     68.30     38.74
+NCM-multi        91.62     87.59     72.88     40.81
+KMeans           92.13     88.15     73.72     41.23
+LVQ1             91.84     88.03     73.78     41.37
+GLVQ             91.84     87.88     73.25     40.86
+SAGE+EDDN        90.83     85.14     67.88     36.87
+SAGE+Full        90.24     84.89     67.79     36.77
+
+--- covariate shift: after phase 2 (mean over seeds) ---
+method               clean@1   shift@1 |   clean@2   shift@2   hmean    bytes
+SAGE                   86.86     14.28 |     84.21     57.16   68.00    26400
+NCM-multi              91.30     14.43 |     89.62     78.17   83.50    26400
+KMeans-frozen          91.78     15.18 |     91.78     15.18   26.05    26400
+KMeans-refit           91.78     15.18 |      8.16     91.85   14.99    26400
+LVQ1                   91.55     15.91 |     86.82     78.82   82.61    26400
+SAGE+EDDN              90.30     14.13 |     84.61     70.15   76.58    39250
+SAGE+Full              90.45     13.80 |     79.65     80.17   79.75    39250
+SAGE+Full-nostruct     90.45     13.80 |     79.69     80.76   80.09    39250
+total 880s

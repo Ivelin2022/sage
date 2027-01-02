@@ -1,0 +1,1 @@
+=== exp10_opsv2_cifar10_cap100 === {'time': '2027-01-02 10:49:12 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '62acd403f68c7b913a80b65f005a32cd5e773bf3', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 5, 'seed_start': 100, 'cap': 100, 'dataset': 'cifar10', 'attempts': 2000, 'workers': 2}

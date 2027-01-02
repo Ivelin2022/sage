@@ -1,0 +1,3 @@
+=== exp09_pca_mnist_cap100 === {'time': '2027-01-02 10:17:24 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '62acd403f68c7b913a80b65f005a32cd5e773bf3', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 3, 'seed_start': 100, 'dims': '16,32,64,128,256,0', 'cap': 100, 'dataset': 'mnist', 'attempts': 2000, 'workers': 2}
+  dim 16 seed 100 done (1311s): KMeans 0.8976 | SAGE 0.8610 | GLVQ-20 0.8971 | KMeans+GLVQ-20 0.8984 | Evo-v2 0.9235 | Evo-v2-random 0.9088 | KMeans+Evo-v2 0.9262
+  dim 16 seed 101 done (1325s): KMeans 0.8949 | SAGE 0.8533 | GLVQ-20 0.8993 | KMeans+GLVQ-20 0.9011 | Evo-v2 0.9222 | Evo-v2-random 0.9087 | KMeans+Evo-v2 0.9253
