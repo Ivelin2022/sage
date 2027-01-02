@@ -1,0 +1,132 @@
+{
+ "provenance": {
+  "time": "2027-01-02 10:03:00 UTC",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "sklearn": "1.10.0",
+  "scipy": "1.18.1",
+  "sage_repo_commit": "b49ea2c94fbab82a63c7c4f66568b501aff5aeb2",
+  "machine": "x86_64",
+  "cpu_count": 4
+ },
+ "args": {
+  "seeds": 5,
+  "seed_start": 100,
+  "gens": 500,
+  "workers": 2
+ },
+ "summary": {
+  "offline|SAGE-pc": {
+   "test_mean": 86.075,
+   "test_sd": 0.4475628447492013,
+   "train": 86.22499999999998,
+   "purity": NaN,
+   "first_task": null,
+   "wall": 0.31920828819274905
+  },
+  "offline|KMeans": {
+   "test_mean": 91.08,
+   "test_sd": 0.6582172893505592,
+   "train": 92.06299999999999,
+   "purity": NaN,
+   "first_task": null,
+   "wall": 0.20893306732177735
+  },
+  "offline|grid random proj": {
+   "test_mean": 45.160000000000004,
+   "test_sd": 2.9361220172193123,
+   "train": 45.35600000000001,
+   "purity": 19.294028986797017,
+   "first_task": null,
+   "wall": 0.0
+  },
+  "offline|grid PCA-3 proj": {
+   "test_mean": 51.675,
+   "test_sd": 3.6175786100650247,
+   "train": 51.175000000000004,
+   "purity": 28.636316455335866,
+   "first_task": null,
+   "wall": 0.0
+  },
+  "offline|grid evolved proj": {
+   "test_mean": 59.265,
+   "test_sd": 4.559728610345137,
+   "train": 59.260000000000005,
+   "purity": 22.35877051354834,
+   "first_task": null,
+   "wall": 437.2157223701477
+  },
+  "offline|grid evolved pos": {
+   "test_mean": 63.970000000000006,
+   "test_sd": 2.936803108824289,
+   "train": 64.432,
+   "purity": 21.170065279052675,
+   "first_task": null,
+   "wall": 428.637575674057
+  },
+  "offline|grid evolved both": {
+   "test_mean": 57.49499999999999,
+   "test_sd": 2.349960106044356,
+   "train": 58.199999999999996,
+   "purity": 21.895034945205776,
+   "first_task": null,
+   "wall": 415.48615589141843
+  },
+  "incremental|SAGE-pc": {
+   "test_mean": 86.075,
+   "test_sd": 0.4475628447492013,
+   "train": 86.22499999999998,
+   "purity": NaN,
+   "first_task": 81.57499999999999,
+   "wall": 0.0
+  },
+  "incremental|grid random proj": {
+   "test_mean": 16.764999999999997,
+   "test_sd": 1.1355890541917006,
+   "train": 16.654,
+   "purity": 12.794157644931822,
+   "first_task": 0.0,
+   "wall": 0.0
+  },
+  "incremental|grid PCA-3 proj": {
+   "test_mean": 20.025,
+   "test_sd": 3.4836672487480773,
+   "train": 20.025999999999996,
+   "purity": 16.246185815391737,
+   "first_task": 0.0,
+   "wall": 0.0
+  },
+  "incremental|grid evolved proj": {
+   "test_mean": 17.99,
+   "test_sd": 1.4706078675160137,
+   "train": 17.8,
+   "purity": 13.296902960976706,
+   "first_task": 0.0,
+   "wall": 437.2157223701477
+  },
+  "incremental|grid evolved pos": {
+   "test_mean": 17.48,
+   "test_sd": 0.9554776292514638,
+   "train": 17.387000000000004,
+   "purity": 12.790725456764813,
+   "first_task": 0.0,
+   "wall": 428.637575674057
+  },
+  "incremental|grid evolved both": {
+   "test_mean": 18.360000000000003,
+   "test_sd": 2.5587228259426618,
+   "train": 18.664,
+   "purity": 13.406543700598927,
+   "first_task": 0.0,
+   "wall": 415.48615589141843
+  },
+  "incremental|grid evolved proj (per task)": {
+   "test_mean": 19.009999999999998,
+   "test_sd": 0.614308554392661,
+   "train": 19.062,
+   "purity": 16.402405553638225,
+   "first_task": 0.0,
+   "wall": 77.42043642997741
+  }
+ }
+}

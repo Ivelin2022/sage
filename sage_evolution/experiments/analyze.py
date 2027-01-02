@@ -134,6 +134,59 @@ def table_pilot():
     P()
 
 
+def table_pca():
+    p = os.path.join(RESULTS, "exp09_pca_mnist_cap100_runs.csv")
+    if not os.path.exists(p): return
+    df = pd.read_csv(p); dims = sorted(df.dim.unique())
+    P("## PCA dimension x evolution (MNIST, capacity 100, exp09)"); P()
+    P("Source: `exp09_pca_mnist_cap100_runs.csv`, %d seeds per cell; test accuracy %% (mean ± SD); dim 784 = no PCA." % df.seed.nunique()); P()
+    P("| method | " + " | ".join("d=%d" % d for d in dims) + " |"); P("|---|" + "---|" * len(dims))
+    J["pca"] = {}
+    for m in dict.fromkeys(df.method):
+        cells = []
+        for d in dims:
+            v = df[(df.method == m) & (df.dim == d)].test_acc * 100
+            cells.append("%.2f ± %.2f" % (v.mean(), v.std()) if len(v) else "-")
+            J["pca"].setdefault(m, {})[str(d)] = float(v.mean()) if len(v) else None
+        P("| %s | " % m + " | ".join(cells) + " |")
+    P(); P("Wall seconds per model (GLVQ-20 / Evo-v2): " + ", ".join(
+        "d=%d: %.0f / %.0f" % (d, df[(df.method == "GLVQ-20") & (df.dim == d)].wall.mean(), df[(df.method == "Evo-v2") & (df.dim == d)].wall.mean()) for d in dims)); P()
+
+
+def table_grid():
+    p = os.path.join(RESULTS, "exp11_grid_layout_runs.csv")
+    if not os.path.exists(p): return
+    df = pd.read_csv(p)
+    P("## Evolved address layout for SAGE-grid (exp11)"); P()
+    P("Source: `exp11_grid_layout_runs.csv`, %d seeds; repository MNIST protocol, 100 slots." % df.seed.nunique()); P()
+    for proto in ("offline", "incremental"):
+        d = df[df.protocol == proto]
+        P("### %s" % proto); P()
+        P("| layout / method | test % | SD | train % | cell purity % | first-task % | wall s |"); P("|---|---|---|---|---|---|---|")
+        for m in dict.fromkeys(d.method):
+            x = d[d.method == m]
+            ft = x.first_task_acc.mean() * 100 if "first_task_acc" in x and x.first_task_acc.notna().any() else float("nan")
+            P("| %s | %.2f | %.2f | %.2f | %s | %s | %.0f |" % (m, x.test_acc.mean() * 100, x.test_acc.std() * 100, x.train_acc.mean() * 100,
+              "%.1f" % (x.purity.mean() * 100) if x.purity.notna().any() else "-", "%.1f" % ft if ft == ft else "-", x.wall.mean()))
+        P()
+
+
+def table_anchor():
+    p = os.path.join(RESULTS, "exp04_mnist_incremental_anchor_runs.csv")
+    if not os.path.exists(p): return
+    df = pd.read_csv(p)
+    P("## Class-incremental MNIST, anchor trust region (exp04, SE_ANCHOR=1)"); P()
+    for ordn in ("random", "adversarial"):
+        d = df[df.ordering == ordn]
+        P("### %s orderings (n = %d)" % (ordn, d.seed.nunique())); P()
+        P("| method | final % | SD | first task % | BWT | forgetting | acceptance |"); P("|---|---|---|---|---|---|---|")
+        for m in dict.fromkeys(d.method):
+            x = d[d.method == m]
+            P("| %s | %.2f | %.2f | %.2f | %+.2f | %.2f | %s |" % (m, x.final_acc.mean() * 100, x.final_acc.std() * 100, x.first_task_acc.mean() * 100,
+              x.BWT.mean() * 100, x.FORGET.mean() * 100, "%.2f" % x.accept_rate.mean() if x.accept_rate.notna().any() else "-"))
+        P()
+
+
 def table_robustness():
     p = os.path.join(RESULTS, "exp07_robustness_summary.json")
     if not os.path.exists(p): return
@@ -174,6 +227,11 @@ if __name__ == "__main__":
         nm = "exp06_confirm_%s_cap%d" % (ds, cap)
         table_main(os.path.join(RESULTS, nm + "_runs.csv"), os.path.join(RESULTS, nm + "_preds.npz"),
                    "Confirmation on fresh seeds (%s, capacity %d)" % (PRETTY[ds], cap))
+    for ds, cap in (("mnist", 100), ("cifar10", 100), ("fashion", 100), ("mnist", 500), ("cifar10_rc", 100), ("mnist", 20), ("cifar100", 500)):
+        nm = "exp10_opsv2_%s_cap%d" % (ds, cap)
+        table_main(os.path.join(RESULTS, nm + "_runs.csv"), os.path.join(RESULTS, nm + "_preds.npz"),
+                   "Second-generation operators (%s, capacity %d)" % (PRETTY[ds], cap))
+    table_pca(); table_grid(); table_anchor()
     for ds in ("cifar10", "cifar10_rc"):
         table_main(os.path.join(RESULTS, "exp03_%s_main_runs.csv" % ds), os.path.join(RESULTS, "exp03_%s_main_preds_%%d.npz" % ds),
                    "%s offline" % PRETTY[ds])

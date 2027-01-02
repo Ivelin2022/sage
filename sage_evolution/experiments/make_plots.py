@@ -24,8 +24,9 @@ PRETTY = {"mnist": "MNIST", "fashion": "Fashion-MNIST", "cifar10": "CIFAR-10, PC
 
 
 def color_for(method):
-    if "+Evo-random" in method: return C["yellow"]
-    if "+Evo" in method: return C["violet"]
+    if "Evo-v2-random" in method or "+Evo-random" in method: return C["yellow"]
+    if "Evo-v2" in method: return C["red"]
+    if "Evo-v1" in method or "+Evo" in method: return C["violet"]
     if method.startswith("SAGE+Full") or "all 7" in method: return C["violet"]
     if method.startswith("SAGE+Struct"): return C["aqua"]
     if method.startswith("SAGE+EDDN") or "EDDN" in method: return C["orange"]
@@ -179,6 +180,73 @@ def fig_confirm(runs=(("mnist", 100), ("fashion", 100), ("mnist", 20), ("mnist",
     fig.tight_layout(); fig.savefig(os.path.join(FIG, fname)); plt.close(fig)
 
 
+def fig_opsv2():
+    runs = [(d, c) for d, c in (("mnist", 100), ("cifar10", 100), ("fashion", 100), ("mnist", 500), ("mnist", 20), ("cifar10_rc", 100), ("cifar100", 500))
+            if os.path.exists(os.path.join(RESULTS, "exp10_opsv2_%s_cap%d_runs.csv" % (d, c)))]
+    if not runs: return
+    order = ["KMeans", "GLVQ-20", "KMeans+GLVQ-20", "Evo-v1", "Evo-v2-random", "Evo-v2-500", "Evo-v2", "KMeans+Evo-v2", "GLVQ-20+Evo-v2"]
+    n = len(runs); cols = min(n, 4); rows = (n + cols - 1) // cols
+    fig, axes = plt.subplots(rows, cols, figsize=(3.6 * cols + 0.5, 3.2 * rows + 0.4), squeeze=False)
+    for k, (d, c) in enumerate(runs):
+        ax = axes[k // cols][k % cols]
+        df = pd.read_csv(os.path.join(RESULTS, "exp10_opsv2_%s_cap%d_runs.csv" % (d, c)))
+        ref = df[df.method == "KMeans"].test_acc.mean() * 100
+        dotplot(ax, df, "test_acc", [m for m in order if m in set(df.method)], "%s, %d slots, %d seeds" % (PRETTY.get(d, d), c, df.seed.nunique()),
+                "test accuracy %", ref=ref)
+        lo = df[df.method != "SAGE"].test_acc.min() * 100; hi = df.test_acc.max() * 100; ax.set_xlim(lo - 0.5, hi + (hi - lo) * 0.35 + 0.5)
+        if k % cols: ax.set_yticklabels([])
+    for k in range(n, rows * cols): axes[k // cols][k % cols].axis("off")
+    fig.suptitle("Second-generation operators: Evo-v2 = Evo-v1 + adaptive pair step + batch pair step (red); yellow = undirected control; dashed = k-means",
+                 fontsize=8.5, x=0.02, ha="left")
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_opsv2.png")); plt.close(fig)
+    # budget curves, MNIST 100
+    p = os.path.join(RESULTS, "exp10_opsv2_mnist_cap100_curves.csv")
+    if os.path.exists(p):
+        cv = pd.read_csv(p); fig, ax = plt.subplots(figsize=(5.5, 3.3))
+        for m, col in (("Evo-v1", C["violet"]), ("Evo-v2", C["red"])):
+            g = cv[cv.method == m].groupby("attempt").test_acc.mean() * 100
+            ax.plot(g.index, g.values, color=col, lw=2, label=m + " test")
+            g2 = cv[cv.method == m].groupby("attempt").sel_acc.mean() * 100
+            ax.plot(g2.index, g2.values, color=col, lw=1, ls=":", label=m + " selection (train)")
+        rk = pd.read_csv(os.path.join(RESULTS, "exp10_opsv2_mnist_cap100_runs.csv"))
+        ax.axhline(rk[rk.method == "KMeans"].test_acc.mean() * 100, color=C["dark"], lw=1, ls="--", label="k-means")
+        ax.axhline(rk[rk.method == "GLVQ-20"].test_acc.mean() * 100, color=C["magenta"], lw=1, ls="--", label="GLVQ-20")
+        ax.set_xlabel("attempts"); ax.set_ylabel("accuracy %"); ax.legend(fontsize=7, frameon=False)
+        ax.set_title("MNIST, 100 slots: accuracy vs mutation budget", fontsize=9, loc="left"); ax.grid(color=C["grid"], lw=0.6); ax.set_axisbelow(True)
+        fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_opsv2_budget.png")); plt.close(fig)
+
+
+def fig_pca():
+    p = os.path.join(RESULTS, "exp09_pca_mnist_cap100_runs.csv")
+    if not os.path.exists(p): return
+    df = pd.read_csv(p); fig, ax = plt.subplots(figsize=(6, 3.5))
+    for m in ("KMeans", "GLVQ-20", "Evo-v2-random", "Evo-v2", "KMeans+Evo-v2"):
+        g = df[df.method == m].groupby("dim").test_acc
+        ax.errorbar(g.mean().index, g.mean().values * 100, yerr=g.std().values * 100, color=color_for(m), lw=2, marker="o", ms=4, capsize=2, label=m)
+    ax.set_xscale("log", base=2); ax.set_xticks(sorted(df.dim.unique())); ax.set_xticklabels([str(d) if d < 784 else "784\n(no PCA)" for d in sorted(df.dim.unique())])
+    ax.set_xlabel("PCA dimension"); ax.set_ylabel("test accuracy %"); ax.legend(fontsize=7, frameon=False)
+    ax.set_title("MNIST, 100 slots: feature dimension x method (%d seeds, mean ± SD)" % df.seed.nunique(), fontsize=9, loc="left")
+    ax.grid(color=C["grid"], lw=0.6); ax.set_axisbelow(True)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_pca_dims.png")); plt.close(fig)
+
+
+def fig_grid():
+    p = os.path.join(RESULTS, "exp11_grid_layout_curves.csv")
+    if not os.path.exists(p): return
+    cv = pd.read_csv(p); rr = pd.read_csv(os.path.join(RESULTS, "exp11_grid_layout_runs.csv"))
+    fig, ax = plt.subplots(figsize=(6, 3.5))
+    for what, col in (("proj", C["blue"]), ("pos", C["aqua"]), ("both", C["violet"])):
+        g = cv[cv.what == what].groupby("gen").test_acc.mean() * 100
+        ax.plot(g.index, g.values, color=col, lw=2, label="evolved " + what)
+    off = rr[rr.protocol == "offline"]
+    for m, col, ls in (("grid random proj", C["grey"], "--"), ("grid PCA-3 proj", C["dark"], "--"), ("SAGE-pc", C["orange"], "-."), ("KMeans", C["text"], ":")):
+        ax.axhline(off[off.method == m].test_acc.mean() * 100, color=col, lw=1, ls=ls, label=m)
+    ax.set_xlabel("generation"); ax.set_ylabel("test accuracy % (offline stream)"); ax.legend(fontsize=7, frameon=False, ncol=2)
+    ax.set_title("SAGE-grid with an evolved address layout (MNIST, 100 slots, %d seeds)" % rr.seed.nunique(), fontsize=9, loc="left")
+    ax.grid(color=C["grid"], lw=0.6); ax.set_axisbelow(True)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_grid_layout.png")); plt.close(fig)
+
+
 def fig_pilot():
     p = os.path.join(RESULTS, "exp02_pilot_digits_runs.csv")
     if not os.path.exists(p): return
@@ -208,4 +276,5 @@ if __name__ == "__main__":
     fig_incremental("mnist"); fig_incremental("fashion"); fig_curves(); fig_robustness(); fig_confirm()
     fig_confirm((("cifar10", 100), ("cifar10_rc", 100), ("cifar100", 500), ("cifar100_rc", 500)), "fig_confirm_cifar.png")
     fig_main("cifar10"); fig_main("cifar10_rc"); fig_incremental("cifar10"); fig_incremental("cifar10_rc")
+    fig_opsv2(); fig_pca(); fig_grid()
     print("figures:", sorted(os.listdir(FIG)))

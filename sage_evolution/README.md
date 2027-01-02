@@ -31,6 +31,11 @@ experiments/
   exp05_ablations.py            mechanism ablations + budget curves
   exp06_confirm.py              confirmation of the ablation-selected configuration on fresh seeds
   exp07_robustness.py           label noise, feature noise, covariate shift with adaptation
+  exp08_cifar_budget.py         CIFAR: accuracy vs mutation budget up to 8000 attempts, GLVQ hybrids
+  exp09_pca_dims.py             PCA dimension (16 .. 784/no PCA) x method
+  exp10_operators_v2.py         second-generation operators (adaptive pair step, batch pair step)
+  exp11_grid_layout.py          SAGE-grid: evolving the 3-D address layout (proj / positions / both)
+  (exp04 with SE_ANCHOR=1)      class-incremental protection by prototype anchors (trust region)
   analyze.py                    statistical tables -> results/analysis.md
   make_plots.py                 figures -> results/figures/
   run_queue*.sh                 the sequences used to produce the results (queues 4 and 5: CIFAR)

@@ -418,6 +418,44 @@ only safe mode and give +0.8 pp over SAGE, 4.3 pp below per-class k-means. The n
 Section 8 therefore holds for both operator generations: without data from old classes, error-driven
 prototype evolution cannot be both useful and safe in class-incremental learning.
 
+### 8d. The Cube/Sphere speculation: evolving the address layout of SAGE-grid (exp11)
+
+The repository's SAGE-grid (3-D Fibonacci-sphere addressing with a random Gaussian projection, last
+write wins) collapses to 18 % on class-incremental MNIST. The speculation tested here is whether an
+evolved address layout can rescue it. `sage_evolution/grid.py` ports the grid write rule exactly
+(verified: identical keys and labels to a step-by-step replay; random-projection grid offline = 45 %,
+matching the repository's order of magnitude) and adds a (1+4) evolution strategy over the
+projection P (64 × 3), the 100 slot positions on the sphere, or both, with fitness = training
+accuracy of the grid rewritten from scratch with the candidate layout (500 generations ≈ 2000
+rewrites, 7 minutes per layout). Repository MNIST protocol, 5 seeds (`results/exp11_grid_layout_*`):
+
+| layout | offline test % | cell purity % | class-incremental test % | first task % |
+|---|---|---|---|---|
+| SAGE-pc (embedding-addressed, reference) | 86.08 ± 0.45 | – | 86.08 | 81.6 |
+| KMeans (reference) | 91.08 ± 0.66 | – | – | – |
+| grid, random projection (repository) | 45.16 ± 2.94 | 19.3 | 16.76 ± 1.14 | 0.0 |
+| grid, PCA-3 projection | 51.67 ± 3.62 | 28.6 | 20.02 ± 3.48 | 0.0 |
+| grid, evolved projection | 59.27 ± 4.56 | 22.4 | 17.99 ± 1.47 | 0.0 |
+| grid, evolved positions | **63.97 ± 2.94** | 21.2 | 17.48 ± 0.96 | 0.0 |
+| grid, evolved both | 57.49 ± 2.35 | 21.9 | 18.36 ± 2.56 | 0.0 |
+| grid, projection evolved per task (honest incremental) | – | – | 19.01 ± 0.61 | 0.0 |
+
+Three conclusions. (i) **Offline, the layout matters and evolution finds a much better one**: +19 pp
+over the repository's random projection (64 vs 45 %), still improving slowly at 500 generations
+(curve in `results/figures/fig_grid_layout.png`). Evolving the slot positions beats evolving the
+projection: the positions can be crowded into the regions of the 3-D projection where classes are
+dense, whereas the projection is stuck with 3 output dimensions. (ii) **The 3-D bottleneck is the
+real ceiling**: even the best evolved grid is 22 pp below SAGE-pc and 27 pp below k-means on the same
+100 slots, and cell purity stays near 20 %, i.e. most writes into a cell carry a label different from
+the cell's final label. Three addressing coordinates cannot separate ten classes of 64-d data; no
+layout fixes that. (iii) **Class-incrementally, nothing changes (17–20 %, first task 0 %)**. The
+failure there is not the layout at all but the write rule: the latest task overwrites the label of
+every cell it touches, and with 3-D addresses every task touches almost every cell. A layout
+designed with full knowledge of all classes (the oracle rows) does not help either. The 18 % of the
+repository is therefore a property of "last write wins" under coarse addressing, and the cure is the
+one the repository already implements in SAGE-pc: address by class-aware prototypes, not by a
+fixed geometric grid. The Cube/Sphere idea is not rescued by evolution.
+
 ## 9. Ablations and mechanism development (exp05)
 
 Ten seeds, 100 slots, 2000 attempts unless stated. Reference configuration (REF) = SAGE memory,
