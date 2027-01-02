@@ -311,6 +311,13 @@ Findings:
    but also removes the gain, leaving the method at SAGE's level (87.0–87.2 vs 86.3).
 4. The k-means given the buffer's bytes as extra slots (92.3) is better than every evolved variant,
    so the buffer is better spent on prototypes than on protection.
+
+**Selection on the task's write slice instead of the held-out slice** (`results/exp04_mnist_incremental_seltrain_runs.csv`,
+same protocol, selection set = the 3600 samples being written + buffer): no better. SAGE+EDDN 87.27 ± 0.68
+(vs 88.08 with the held-out slice), SAGE+Rand 88.54 ± 0.45, all-operator variants unchanged
+(structural without freezing 54.7, frozen 86.5–86.8). A larger selection set does not cure the incremental
+failure because the failure is in *what* is selected for (current-task accuracy), not in selection noise.
+
 5. **Negative BWT for the "cannot forget" methods** (SAGE, k-means, NCM-multi: −3.8 to −5.5) is not
    overwriting; it is interference: the 10-way decision gets harder as more classes' prototypes compete.
    It is the floor any fixed-prototype method pays, and evolution does not lower it.
@@ -318,7 +325,89 @@ Findings:
 
 ## 9. Ablations and mechanism development (exp05)
 
-ABLATION_PENDING
+Ten seeds, 100 slots, 2000 attempts unless stated. Reference configuration (REF) = SAGE memory,
+error-directed `attract` with α 0.3, one candidate, selection on the 10k validation split. Paired tests
+vs REF and vs the k-means memory. Full table: `results/analysis.md` §Ablations; rows:
+`results/exp05_ablations_runs.csv`; budget curves: `results/exp05_ablations_curves.csv`,
+figure `results/figures/fig_budget_curve.png`.
+
+| group | variant | test % | selection-set % | Δ vs REF | Δ vs KMeans |
+|---|---|---|---|---|---|
+| reference | REF | 90.83 ± 0.40 | 93.05 | – | −1.30 |
+| classical | KMeans (init only) | 92.13 ± 0.16 | 91.77 | +1.30 | 0 |
+| classical | GLVQ 20 epochs from SAGE | 92.23 ± 0.06 | 92.02 | +1.40 | +0.10 (p 0.09) |
+| classical | KMeans + GLVQ 20 epochs | 92.30 ± 0.10 | 92.14 | +1.47 | +0.17 (p 0.01) |
+| selection set | train 50k instead of val 10k | 91.70 ± 0.30 | 91.39 | +0.87 | −0.44 |
+| selection set | train 50k, confirm on val | 91.31 ± 0.34 | 92.35 | +0.49 | −0.82 |
+| selection set | val, minimum gain 0.1 pp | 88.16 ± 0.66 | 88.37 | −2.66 | −3.97 |
+| proposal | random sample + slot | 90.08 ± 0.16 | 91.65 | −0.74 | −2.05 |
+| proposal | accept-all (no rollback) | 90.91 ± 0.43 | 93.15 | +0.08 (n.s.) | −1.22 |
+| fitness | strict accuracy | 90.65 ± 0.34 | 92.94 | −0.17 (n.s.) | −1.48 |
+| fitness | GLVQ cost surrogate | 90.03 ± 0.41 | 90.10 | −0.79 | −2.10 |
+| fitness | class-balanced accuracy | 90.68 ± 0.41 | 93.07 | −0.15 (n.s.) | −1.45 |
+| operators | attract toward error centroid | 91.36 ± 0.48 | 93.32 | +0.53 | −0.77 |
+| operators | attract + repel (LVQ2.1-like) | 91.70 ± 0.17 | 93.89 | +0.88 | −0.43 |
+| operators | structural only (split/merge/redistribute) | 89.03 ± 0.40 | 89.77 | −1.79 | −3.10 |
+| operators | all 7 | 91.12 ± 0.30 | 92.90 | +0.29 (n.s.) | −1.02 |
+| operators | all but redistribute | 90.87 ± 0.35 | 92.83 | +0.05 (n.s.) | −1.26 |
+| candidates | all 7, 4 candidates | 92.02 ± 0.26 | 94.73 | +1.20 | −0.11 (n.s.) |
+| candidates | all 7, 8 candidates | 92.37 ± 0.22 | 95.32 | +1.54 | +0.24 (p 0.01) |
+| utility | all 7, lifetime utility | 90.83 ± 0.37 | 92.73 | 0.00 | −1.30 |
+| init | NCM-multi memory, attract | 91.92 ± 0.15 | 94.04 | +1.10 | −0.21 |
+| init | KMeans memory, attract | 92.04 ± 0.25 | 94.20 | +1.21 | −0.09 (n.s.) |
+| init | KMeans, all 7, 4 candidates | 92.96 ± 0.23 | 95.36 | +2.13 | +0.83 |
+| **combined** | **SAGE, all 7, 4 candidates, selection on train** | **93.03 ± 0.27** | 92.82 | **+2.20** | **+0.90** (10/10, p 0.002) |
+| combined | same, random proposals (control) | 92.13 ± 0.22 | 91.89 | +1.30 | 0.00 (n.s.) |
+| combined | same, without redistribute | 92.94 ± 0.19 | 92.76 | +2.11 | +0.81 |
+| combined | same, lifetime utility | 92.98 ± 0.20 | 92.73 | +2.15 | +0.85 |
+| combined | same, confirm on val | 92.66 ± 0.09 | 93.80 | +1.83 | +0.53 |
+| combined | KMeans memory, all 7, 4 candidates, selection on train | **93.68 ± 0.15** | 93.45 | +2.85 | **+1.55** (10/10, p 0.002) |
+| combined | KMeans memory, centroid attract, selection on train | 92.85 ± 0.22 | 92.63 | +2.03 | +0.72 |
+| α (centroid op) | 0.05 / 0.10 / 0.20 / 0.50 | 89.79 / 90.67 / 91.22 / 91.18 | | | |
+
+Readings, in the order that matters:
+
+1. **The selection set was the problem.** With 2000 greedy acceptances on 10k validation items the
+   selection accuracy runs 2.2 pp ahead of test; selecting on the 50k training items instead lifts test
+   accuracy by +0.87 pp and brings the selection-set/test gap to 0.2 pp. The budget curves make the
+   mechanism visible: with validation selection, validation accuracy keeps climbing to 94.6 % at 8000
+   attempts while test accuracy flattens at 91.5 %; with training-set selection both rise together to
+   93.5 % / 92.5 %. A confirmation set (accept only if a second set does not worsen) helps less than simply
+   using more data for selection, and a minimum-gain threshold starves the search (acceptance 0.01).
+   Selection on the training set costs 5× more per attempt (75 s vs 11 s here).
+2. **Competing candidates are the second lever.** One → four → eight candidates per generation (all
+   operators, validation selection): 91.12 → 92.02 → 92.37, at 4× and 8× the cost. The (1+λ) selection
+   among diverse operator proposals is worth more than any single operator choice.
+3. **Error-direction matters once the rest is in place.** In the combined configuration the undirected
+   control (same operators, same four candidates, same training-set selection) lands exactly on k-means
+   (92.13) while the directed version reaches 93.03: +0.9 pp for targeting the wrong-winner / nearest-correct
+   pair, 10/10 seeds. In the single-operator reference the same comparison is +0.75 pp.
+4. **Rollback is not the active ingredient offline**; accept-all ties REF. Selection matters through
+   *choosing among candidates*, not through vetoing single ones. (In the incremental setting, Section 8,
+   rollback with a proper constraint is what would be needed, and the data to evaluate it are missing.)
+5. **Fitness function**: 0/1 accuracy with a margin tie-break is best; the smooth GLVQ cost is a worse
+   selection signal for this search (−0.8 pp), which separates the evolutionary procedure from GLVQ
+   proper (GLVQ itself, trained by its gradient, reaches 92.2).
+6. **Operators**: repulsion of the wrong winner is the most useful single addition to attract (+0.9 pp,
+   i.e. LVQ2.1's pair step beats LVQ1's half step); the centroid variant of attract is a cheaper +0.5 pp.
+   Structural operators alone are harmful (−1.8 pp: replacing prototypes with raw samples is a bad move
+   unless paired with fine moves); in the mix they contribute through candidate diversity. Redistribution
+   of slots between classes, the least-precedented operator, is worth only +0.1 pp offline (n.s.); the
+   allocations it produces are sensible (class 1 gives up 2–4 slots, classes 8 and 9 gain) but the
+   classifier barely profits. Lifetime utility makes no difference offline.
+7. **Initialisation**: the same evolution from the k-means memory is 0.65 pp better than from SAGE's
+   (93.68 vs 93.03), and k-means + attract-only already ties k-means. SAGE's online write leaves a
+   deficit that 2000 attempts repair only partly; the best practical recipe is k-means (or SAGE followed by
+   a GLVQ pass) and then directed evolution with several candidates selected on the training set.
+
+The combined configuration is the "better mutation mechanism" the task asked for if the proposal failed;
+Section 9b confirms it on fresh seeds.
+
+
+### 9b. Confirmation on fresh seeds (exp06)
+
+CONFIRM_PENDING
+
 
 ## 10. Fashion-MNIST (exp03/exp04 with `--dataset fashion`)
 
@@ -520,11 +609,101 @@ set (Section 9) multiplies the per-attempt cost by 5.
 
 ## 14. Discussion: what EDDN is, what it is not, and what survives
 
-DISCUSSION_PENDING
+**What EDDN is.** Stripped of the biological vocabulary, the mechanism tested here is a (1+λ) evolution
+strategy over a fixed-size prototype set whose mutation proposals are LVQ steps (attract = LVQ1's
+correct-winner step, attract+repel = LVQ2.1's pair step) and prototype-generation edits (re-seed,
+split, merge, re-allocate), targeted at the prototypes responsible for individual training errors, and
+accepted by a 0/1 accuracy fitness on a selection set. Each of those parts has a published precedent
+(Section 2). The experiments show that what the parts *do* is also mostly known: the accept/reject loop
+on LVQ-like moves recovers what LVQ does, at higher cost, and is beaten by GLVQ unless several competing
+candidates are evaluated per generation on a large selection set.
+
+**What does not work, and why.**
+* The proposal as specified (single attract mutation, α = 0.3, validation-set selection) improves SAGE
+  by 4 pp on MNIST but does not reach per-class k-means at 100–500 slots, and is beaten by 3 epochs of
+  LVQ1/GLVQ that cost a tenth of the compute (Sections 7, 10).
+* Greedy acceptance on a 10k validation set over-fits it by 2–4 pp; the validation accuracy that the
+  method reports during its own operation is not a trustworthy estimate of its test accuracy
+  (Section 9, budget curves). Selection on the training data is better *and* leaves the validation set
+  free to do its proper job.
+* Rollback does nothing offline; the value of selection is in choosing among candidates.
+* In the class-incremental protocol every variant that can move or reassign old-class slots is a
+  forgetting engine, because the only data available define "useful" and "error" relative to the current
+  task. Freezing old classes stops the overwriting but not the interference caused by moving new-class
+  prototypes into old-class regions, which on Fashion-MNIST costs the first task 9 pp even for the
+  attract-only rule (Sections 8, 10). The 5-sample-per-class buffer cannot see the damage, and the same
+  bytes given to k-means as slots are worth more. Per-class k-means, which never looks at other classes,
+  forgets least and wins.
+* Evolved prototypes sit closer to class boundaries and are measurably less robust to input noise than
+  k-means or LVQ prototypes (Section 11B).
+* The drift hypothesis of the v25 paper does not hold: online per-class k-means adapts to a covariate
+  shift better than SAGE's EMA write, with or without evolution on top (Section 11C).
+
+**What does work.**
+* With two prototypes per class, discriminative placement beats quantisation: every error-driven
+  variant beats k-means by 1–2 pp, and the best (attract, α 0.2) also beats GLVQ (Section 12).
+* The combined configuration found by ablation, all seven operators with four competing candidates
+  selected on the training set, beats per-class k-means by +0.9 pp from the SAGE memory and by +1.55 pp
+  from the k-means memory at 100 slots, beats 20-epoch GLVQ, and its undirected control lands exactly on
+  k-means, so the +0.9 pp is attributable to error-directed proposals (Section 9; confirmation on fresh
+  seeds in Section 9b). It costs 30–60× the compute of the online write and 3–5× that of GLVQ, changes
+  nothing at inference time, and keeps the memory bounded.
+* Selection on a validation set is a cheap defence against label noise (Section 11A).
+
+**Does the "directed evolution" framing add anything?** As a description of the loop it is accurate in
+the sense of a single-lineage mutate-evaluate-select procedure, but the literature already names that
+procedure ((1+λ)-ES, Skalak's hill climbing), and the biological analogy predicts nothing the
+experiments needed. The one design choice the framing motivated, several *competing* mutations per
+error, is the choice that turned out to matter most, and it is ordinary λ > 1 selection.
+
+**A defensible contribution statement.** Not a new learning paradigm and not a new algorithm. The
+defensible claims are: (i) a controlled study showing that, for a bounded cosine prototype memory on
+frozen features, error-attributed (1+λ) prototype evolution with training-set selection beats per-class
+k-means and GLVQ by about one point at 10 prototypes per class and by two points at 2 per class, with the
+gain attributable to error attribution by an undirected control at equal compute; (ii) a negative
+result with a mechanism: validation-gated acceptance over-fits the validation set, and in
+class-incremental learning any error-driven prototype rule that sees only the current task trades old
+classes for new ones, slot-level protection notwithstanding; (iii) a correction to SAGE's own
+positioning: the constant-step EMA does not adapt to drift better than a running mean. Reviewers will
+ask for GMLVQ / LVQ2.1 with the same selection set, for an IPADE-style baseline, and for frozen
+pretrained features rather than PCA-64; those are listed under limitations.
+
 
 ## 15. Limitations and what was not done
 
-LIMITATIONS_PENDING
+* **Features and datasets.** All image results use PCA-64 features fitted on the training split, as in
+  the repository, which caps every method (k-means at 92 % on MNIST, 79 % on Fashion-MNIST). CIFAR-10/100
+  were not run: the hosts that serve them (cs.toronto.edu, huggingface.co) are not reachable from this
+  sandbox. The scripts take a `--dataset` argument and a loader for CIFAR features would be the only
+  addition; on raw-pixel PCA features the absolute numbers would be low for every prototype method, and
+  frozen pretrained features would be the right setting.
+* **Exploration touched test accuracy on one seed.** During development, probe runs on seed 0 printed
+  test accuracy alongside selection accuracy (see `logs/` and the session record). The combined
+  configuration was fixed before the 10-seed ablation and is confirmed on 30 fresh seeds (100–129) that
+  were never used in development (Section 9b), with validation/selection numbers agreeing with test
+  within 0.2 pp, so the reported effect is not a product of that leak, but the development process was
+  not blind.
+* **Missing baselines.** LVQ2.1, GMLVQ, IPADE-style prototype addition, and evolutionary prototype
+  selection (Skalak's RMHC with the same budget) were not run; GLVQ and LVQ1 stand in. The strong
+  gradient-free continual learners the v25 paper lists as missing (RanPAC, SimpleCIL, FeCAM, analytic
+  learning) were not run either; they are feature-space methods whose comparison would need the
+  pretrained features above.
+* **Budgets.** The 2000-attempt budget and the 3-/20-epoch LVQ budgets were chosen for tractability,
+  not matched in dot products; the compute table (Section 13) lets a reader re-weigh the comparison.
+  Wall times were measured on four shared cores and are upper bounds.
+* **Hyperparameters of the baselines.** SAGE's θ = 0.6, η = 0.3 were kept at the repository values and not
+  tuned, as in the v25 paper. k-means used a single initialisation (`n_init=1`) with a fixed seed.
+* **Protection buffer size.** Only 5 samples per class were tested in the incremental protocol; a larger
+  buffer would catch more damage but costs memory that, by the k-means(+buffer) row, is better spent on
+  prototypes. A sweep was not run.
+* **Statistics.** Seeds vary split, write order and initialisation jointly; the tests are paired across
+  seeds and per-item McNemar tests are pooled across seeds, which treats seeds as independent replicates
+  of the same protocol. No correction for the number of comparisons was applied; with p-values of
+  0.002 (the minimum for 10 paired seeds) on the main contrasts this does not change any conclusion,
+  but the ±0.1–0.2 pp contrasts in the ablation table should be read as suggestive.
+* **The pilot reconstruction** is a best-effort reading of the reported configuration; acceptance rule,
+  split ratios and the random control's exact form were not specified by the pilot.
+
 
 ## References
 

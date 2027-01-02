@@ -25,6 +25,8 @@ def color_for(method):
     if method.startswith("SAGE+Rand") or "random" in method: return C["yellow"]
     if method.startswith("SAGE"): return C["blue"]
     if method.startswith("KMeans"): return C["dark"]
+    if method.startswith("LVQ1"): return C["green"]
+    if method.startswith("GLVQ"): return C["magenta"]
     return C["grey"]
 
 
@@ -132,9 +134,9 @@ def fig_robustness():
         for m in ["SAGE", "NCM-multi", "KMeans", "LVQ1", "GLVQ", "SAGE+EDDN", "SAGE+Full"]:
             g = d[d.method == m].groupby("level").test_acc.mean() * 100
             ax.plot(g.index, g.values, "-o", color=color_for(m), lw=1.8, ms=4, label=m)
-            ax.text(g.index[-1] + 0.005, g.values[-1], m, fontsize=6.5, color=color_for(m), va="center")
         ax.set_xlabel(xl); ax.set_ylabel("test accuracy %"); ax.grid(color=C["grid"], lw=0.6); ax.set_axisbelow(True)
         ax.set_title(part.replace("_", " "), fontsize=9, loc="left")
+        ax.legend(fontsize=6.5, frameon=False, ncol=2)
     d = df[(df.part == "shift") & (df.phase == 2)]
     order = ["SAGE", "NCM-multi", "KMeans-frozen", "KMeans-refit", "LVQ1", "SAGE+EDDN", "SAGE+Full", "SAGE+Full-nostruct"]
     order = [m for m in order if m in set(d.method)]
@@ -144,7 +146,7 @@ def fig_robustness():
         ax.plot([c], [y], "o", color=color_for(m), ms=6); ax.plot([s], [y], "s", color=color_for(m), ms=6, mfc="white")
         ax.plot([min(c, s), max(c, s)], [y, y], color=color_for(m), lw=1)
     ax.set_yticks(ys); ax.set_yticklabels(order, fontsize=8); ax.invert_yaxis()
-    ax.set_xlabel("accuracy % after adapting to the shifted stream (filled: clean test, hollow: shifted test)")
+    ax.set_xlabel("accuracy % after phase 2 (filled = clean test, hollow = shifted test)")
     ax.set_title("covariate shift: retention vs adaptation", fontsize=9, loc="left")
     ax.grid(axis="x", color=C["grid"], lw=0.6); ax.set_axisbelow(True)
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_robustness.png")); plt.close(fig)

@@ -1,0 +1,129 @@
+=== exp05_ablations_a === {'time': '2027-01-01 21:38:42 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '12e0e57233abf8154b918ba95bb1401595a9edb4', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 5, 'seed_start': 0, 'attempts': 2000, 'workers': 2, 'curve_seeds': 3, 'tag': '_a'}
+  seed done (3731s)
+  seed done (3731s)
+  seed done (6581s)
+  seed done (6581s)
+  seed done (7721s)
+
+variant                                test%     sd    val%    vsREF        p     vsKM  accpt   wall
+init only: sage                        86.61   0.61   86.02    -3.99    0.062    -5.65      -      -
+init only: ncm_multi                   91.75   0.16   91.36    +1.15    0.062    -0.51      -      -
+init only: kmeans                      92.26   0.12   91.87    +1.66    0.062    +0.00      -      -
+LVQ1 20 epochs                         91.98   0.14   91.95    +1.39    0.062    -0.27      -     38
+GLVQ 20 epochs                         92.23   0.08   92.05    +1.64    0.062    -0.03      -     86
+KMeans+LVQ1 20 epochs                  92.13   0.14   91.85    +1.53    0.062    -0.13      -     44
+KMeans+GLVQ 20 epochs                  92.31   0.10   92.18    +1.72    0.062    +0.05      -     85
+REF (sage, attract, val-sel)           90.59   0.29   92.99    +0.00    1.000    -1.66   0.13     11
+sel=train50k                           91.61   0.30   91.36    +1.02    0.062    -0.65   0.17     75
+sel=train50k+confirm(val)              91.38   0.35   92.44    +0.79    0.062    -0.87   0.12     80
+sel=val, min_gain=0.1pp                87.91   0.67   88.39    -2.69    0.062    -4.35   0.01     10
+random sample+slot                     90.10   0.17   91.81    -0.49    0.062    -2.15   0.17     11
+accept-all (no rollback)               90.76   0.56   93.09    +0.17    0.438    -1.50   0.17     11
+fitness=strict acc                     90.55   0.40   92.87    -0.05    1.000    -1.71   0.12     11
+fitness=GLVQ surrogate                 89.85   0.47   89.96    -0.75    0.062    -2.41   0.09     11
+fitness=balanced acc                   90.70   0.37   93.08    +0.10    0.250    -1.56   0.15     12
+op=attract_centroid                    91.14   0.43   93.26    +0.55    0.062    -1.11   0.15     11
+op=attract+repel                       91.73   0.08   93.94    +1.14    0.062    -0.52   0.18     11
+op=struct only                         89.01   0.45   89.97    -1.59    0.062    -3.25   0.05     13
+op=all 7                               91.06   0.37   92.92    +0.47    0.062    -1.19   0.12     13
+op=all but redistribute                90.78   0.40   92.88    +0.19    0.312    -1.48   0.12     11
+op=all 7, 4 candidates                 91.92   0.28   94.77    +1.33    0.062    -0.34   0.18     45
+op=all 7, 8 candidates                 92.43   0.26   95.37    +1.83    0.062    +0.17   0.22     79
+op=all 7, util=lifetime                90.71   0.41   92.81    +0.12    0.500    -1.55   0.12     11
+init=ncm_multi, attract                91.95   0.13   94.16    +1.36    0.062    -0.31   0.08      9
+init=kmeans, attract                   92.05   0.11   94.26    +1.46    0.062    -0.20   0.07      9
+init=kmeans, all 7 x4                  92.95   0.17   95.43    +2.35    0.062    +0.69   0.13     37
+init=kmeans, all 7 x4, sel=train       93.64   0.11   93.48    +3.05    0.062    +1.39   0.14    296
+init=kmeans, centroid, sel=train       92.90   0.20   92.69    +2.31    0.062    +0.64   0.09     82
+op=all 7 x4, sel=train                 93.00   0.34   92.94    +2.41    0.062    +0.75   0.23    365
+op=all 7 x4, sel=train+confirm(val)    92.65   0.03   93.89    +2.05    0.062    +0.39   0.16    306
+op=all but redistribute x4, sel=train   92.87   0.21   92.74    +2.28    0.062    +0.61   0.24    294
+op=all 7 x4, sel=train, util=lifetime   92.95   0.24   92.84    +2.36    0.062    +0.70   0.23    338
+op=all 7 x4, sel=train, random         92.15   0.18   92.00    +1.56    0.062    -0.11   0.24    233
+op=attract_centroid a=0.05             89.57   0.59   90.35    -1.02    0.062    -2.68   0.25      8
+op=attract_centroid a=0.10             90.52   0.65   91.90    -0.08    1.000    -1.74   0.22      8
+op=attract_centroid a=0.20             91.12   0.57   93.02    +0.52    0.125    -1.14   0.18      8
+op=attract_centroid a=0.50             91.17   0.35   93.15    +0.57    0.062    -1.09   0.11      8
+
+--- budget curve (mean over 3 seeds): attempt, sel=val: val/test ; sel=train: val/test ---
+     1   val: val 86.27 test 86.85   train: val 86.27 test 86.85
+   250   val: val 89.67 test 88.91   train: val 89.21 test 89.41
+   500   val: val 90.87 test 89.46   train: val 90.10 test 90.40
+   750   val: val 91.69 test 90.00   train: val 90.48 test 90.79
+  1000   val: val 92.21 test 90.37   train: val 90.75 test 91.10
+  1250   val: val 92.52 test 90.48   train: val 91.18 test 91.32
+  1500   val: val 92.70 test 90.60   train: val 91.45 test 91.44
+  1750   val: val 92.89 test 90.64   train: val 91.52 test 91.49
+  2000   val: val 93.04 test 90.60   train: val 91.58 test 91.62
+  2250   val: val 93.29 test 90.62   train: val 91.62 test 91.70
+  2500   val: val 93.42 test 90.71   train: val 91.70 test 91.84
+  2750   val: val 93.54 test 90.87   train: val 91.78 test 91.96
+  3000   val: val 93.64 test 90.87   train: val 91.93 test 91.96
+  3250   val: val 93.73 test 90.91   train: val 92.02 test 92.02
+  3500   val: val 93.80 test 90.99   train: val 92.09 test 92.07
+  3750   val: val 93.83 test 90.92   train: val 92.14 test 92.08
+  4000   val: val 93.93 test 90.88   train: val 92.24 test 92.22
+  4250   val: val 94.02 test 90.96   train: val 92.23 test 92.18
+  4500   val: val 94.07 test 91.01   train: val 92.22 test 92.16
+  4750   val: val 94.13 test 91.04   train: val 92.21 test 92.10
+  5000   val: val 94.19 test 91.14   train: val 92.20 test 92.14
+  5250   val: val 94.22 test 91.25   train: val 92.22 test 92.12
+  5500   val: val 94.27 test 91.24   train: val 92.25 test 92.19
+  5750   val: val 94.30 test 91.28   train: val 92.27 test 92.29
+  6000   val: val 94.35 test 91.34   train: val 92.26 test 92.35
+  6250   val: val 94.37 test 91.36   train: val 92.27 test 92.35
+  6500   val: val 94.41 test 91.42   train: val 92.29 test 92.44
+  6750   val: val 94.43 test 91.42   train: val 92.34 test 92.44
+  7000   val: val 94.46 test 91.45   train: val 92.36 test 92.48
+  7250   val: val 94.48 test 91.49   train: val 92.42 test 92.44
+  7500   val: val 94.51 test 91.49   train: val 92.45 test 92.47
+  7750   val: val 94.53 test 91.49   train: val 92.48 test 92.45
+  8000   val: val 94.57 test 91.50   train: val 92.51 test 92.45
+total 7721s
+=== exp05_ablations_b === {'time': '2027-01-01 21:38:42 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '12e0e57233abf8154b918ba95bb1401595a9edb4', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 5, 'seed_start': 5, 'attempts': 2000, 'workers': 2, 'curve_seeds': 0, 'tag': '_b'}
+  seed done (3334s)
+  seed done (3343s)
+  seed done (6256s)
+  seed done (6256s)
+  seed done (7542s)
+
+variant                                test%     sd    val%    vsREF        p     vsKM  accpt   wall
+init only: sage                        86.78   0.60   85.63    -4.28    0.062    -5.23      -      -
+init only: ncm_multi                   91.50   0.25   91.10    +0.44    0.125    -0.50      -      -
+init only: kmeans                      92.00   0.06   91.67    +0.95    0.062    +0.00      -      -
+LVQ1 20 epochs                         92.03   0.08   91.74    +0.98    0.062    +0.03      -     41
+GLVQ 20 epochs                         92.23   0.04   91.99    +1.17    0.062    +0.23      -     86
+KMeans+LVQ1 20 epochs                  92.09   0.09   91.85    +1.03    0.062    +0.08      -     39
+KMeans+GLVQ 20 epochs                  92.29   0.10   92.09    +1.23    0.062    +0.28      -     81
+REF (sage, attract, val-sel)           91.06   0.39   93.11    +0.00    1.000    -0.95   0.14     11
+sel=train50k                           91.78   0.30   91.42    +0.72    0.062    -0.22   0.17     76
+sel=train50k+confirm(val)              91.24   0.34   92.26    +0.19    0.438    -0.76   0.12     78
+sel=val, min_gain=0.1pp                88.42   0.60   88.35    -2.64    0.062    -3.58   0.01     12
+random sample+slot                     90.06   0.17   91.49    -0.99    0.062    -1.94   0.17     11
+accept-all (no rollback)               91.06   0.19   93.21    -0.00    1.000    -0.95   0.18     11
+fitness=strict acc                     90.76   0.28   93.01    -0.30    0.125    -1.25   0.12     11
+fitness=GLVQ surrogate                 90.22   0.25   90.23    -0.84    0.062    -1.78   0.09     12
+fitness=balanced acc                   90.66   0.49   93.05    -0.40    0.312    -1.34   0.15     11
+op=attract_centroid                    91.57   0.47   93.38    +0.51    0.125    -0.44   0.15     14
+op=attract+repel                       91.67   0.24   93.85    +0.61    0.062    -0.33   0.19     12
+op=struct only                         89.06   0.40   89.56    -2.00    0.062    -2.95   0.05     13
+op=all 7                               91.17   0.23   92.87    +0.11    0.625    -0.84   0.13     12
+op=all but redistribute                90.96   0.32   92.79    -0.09    0.812    -1.04   0.13     11
+op=all 7, 4 candidates                 92.13   0.23   94.69    +1.07    0.062    +0.12   0.19     46
+op=all 7, 8 candidates                 92.31   0.18   95.26    +1.25    0.062    +0.30   0.21     93
+op=all 7, util=lifetime                90.95   0.32   92.65    -0.11    0.625    -1.06   0.12     12
+init=ncm_multi, attract                91.90   0.18   93.93    +0.84    0.062    -0.11   0.07     11
+init=kmeans, attract                   92.03   0.35   94.15    +0.97    0.062    +0.02   0.07     11
+init=kmeans, all 7 x4                  92.96   0.29   95.29    +1.91    0.062    +0.96   0.13     44
+init=kmeans, all 7 x4, sel=train       93.72   0.18   93.43    +2.66    0.062    +1.71   0.15    300
+init=kmeans, centroid, sel=train       92.80   0.25   92.56    +1.74    0.062    +0.80   0.10     72
+op=all 7 x4, sel=train                 93.05   0.23   92.70    +1.99    0.062    +1.05   0.24    323
+op=all 7 x4, sel=train+confirm(val)    92.66   0.12   93.72    +1.61    0.062    +0.66   0.16    328
+op=all but redistribute x4, sel=train   93.01   0.17   92.77    +1.95    0.062    +1.01   0.24    289
+op=all 7 x4, sel=train, util=lifetime   93.00   0.17   92.62    +1.95    0.062    +1.00   0.23    303
+op=all 7 x4, sel=train, random         92.10   0.27   91.77    +1.04    0.062    +0.10   0.26    332
+op=attract_centroid a=0.05             90.00   0.47   90.38    -1.05    0.062    -2.00   0.27     11
+op=attract_centroid a=0.10             90.83   0.41   92.03    -0.23    0.188    -1.18   0.23     11
+op=attract_centroid a=0.20             91.31   0.47   93.19    +0.26    0.188    -0.69   0.19     11
+op=attract_centroid a=0.50             91.19   0.21   93.02    +0.13    0.625    -0.81   0.11     11
+total 7543s

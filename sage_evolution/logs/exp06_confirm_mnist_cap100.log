@@ -1,0 +1,5 @@
+=== exp06_confirm_mnist_cap100 === {'time': '2027-01-01 23:48:41 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': 'e2d9b169c8144b5c8378dd0da6eebb7648eeb9d8', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 30, 'seed_start': 100, 'cap': 100, 'dataset': 'mnist', 'workers': 4}
+  seed 100 done (611s): KMeans 0.9224 | SAGE 0.8734 | GLVQ-20 0.9235 | KMeans+GLVQ-20 0.9215 | SAGE+Evo 0.9297 | SAGE+Evo-random 0.9186 | KMeans+Evo 0.9396
+  seed 101 done (611s): KMeans 0.9194 | SAGE 0.8744 | GLVQ-20 0.9212 | KMeans+GLVQ-20 0.9212 | SAGE+Evo 0.9311 | SAGE+Evo-random 0.9215 | KMeans+Evo 0.9378
+  seed 102 done (617s): KMeans 0.9238 | SAGE 0.8604 | GLVQ-20 0.9217 | KMeans+GLVQ-20 0.9232 | SAGE+Evo 0.9303 | SAGE+Evo-random 0.9238 | KMeans+Evo 0.9372
+  seed 103 done (617s): KMeans 0.9188 | SAGE 0.8674 | GLVQ-20 0.9212 | KMeans+GLVQ-20 0.9243 | SAGE+Evo 0.9335 | SAGE+Evo-random 0.9167 | KMeans+Evo 0.9376
