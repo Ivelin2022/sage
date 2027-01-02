@@ -386,6 +386,38 @@ failure because the failure is in *what* is selected for (current-task accuracy)
    It is the floor any fixed-prototype method pays, and evolution does not lower it.
 
 
+### 8c. Zero-storage protection by prototype anchors (exp04 with `SE_ANCHOR=1`)
+
+A second attempt at forgetting protection that stores no samples: at the start of each task every
+slot learned so far is anchored to a snapshot of its key, and a mutation is rejected if it would
+re-label or free an anchored slot or move it to cosine < τ from its anchor (τ = 1 is "frozen"; τ < 1
+allows bounded boundary refinement). Tested with the first-generation operators (Full) and the
+second-generation ones (v2, Section 9c), MNIST, 100 slots, 10 random orderings (`results/
+exp04_mnist_incremental_anchor_runs.csv`):
+
+| method | final % | first task % | forgetting | acceptance |
+|---|---|---|---|---|
+| SAGE | 86.32 ± 0.46 | 88.7 | 5.5 | – |
+| KMeans | 91.41 ± 0.31 | 92.5 | 3.8 | – |
+| LVQ1 (per task) | 91.18 ± 0.38 | 90.9 | 5.3 | – |
+| SAGE+Full, no protection | 69.06 ± 3.27 | 56.0 | 36.3 | 0.23 |
+| SAGE+Full, frozen (τ = 1) | 87.18 ± 0.55 | 84.8 | 8.5 | 0.11 |
+| SAGE+Full, anchor τ = 0.9 | 82.47 ± 1.58 | 71.7 | 17.2 | 0.15 |
+| SAGE+v2, no protection | 56.96 ± 5.38 | 33.7 | 51.8 | 0.17 |
+| SAGE+v2, frozen | 87.07 ± 0.70 | 85.1 | 8.7 | 0.11 |
+| SAGE+v2, anchor τ = 0.97 | 86.48 ± 0.70 | 80.5 | 10.1 | 0.09 |
+| SAGE+v2, anchor τ = 0.9 | 81.45 ± 1.58 | 68.4 | 19.5 | 0.12 |
+| SAGE+v2, anchor τ = 0.8 | 73.11 ± 2.72 | 53.5 | 30.7 | 0.13 |
+
+The adversarial ordering gives the same picture (v2 anchor 0.97: 87.7 final, 95.2 first task; frozen
+86.6 / 96.3). **Forgetting is monotone in the slack**: every bit of freedom given to old prototypes is
+spent moving them towards the current task, because that is the only direction the current data
+rewards; the anchor bounds how far, not whether. The second-generation batch operator, which moves
+many prototypes at once, makes the unprotected collapse worse (57 %). Frozen old classes remain the
+only safe mode and give +0.8 pp over SAGE, 4.3 pp below per-class k-means. The negative result of
+Section 8 therefore holds for both operator generations: without data from old classes, error-driven
+prototype evolution cannot be both useful and safe in class-incremental learning.
+
 ## 9. Ablations and mechanism development (exp05)
 
 Ten seeds, 100 slots, 2000 attempts unless stated. Reference configuration (REF) = SAGE memory,

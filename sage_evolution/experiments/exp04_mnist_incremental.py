@@ -202,7 +202,7 @@ def main():
                                         dots=float(get(m, "dots").mean()),
                                         vs_kmeans=stats.paired_summary(fa, get("KMeans", "final_acc") * 100),
                                         vs_sage=stats.paired_summary(fa, get("SAGE", "final_acc") * 100),
-                                        vs_ncm_multi=stats.paired_summary(fa, get("NCM-multi", "final_acc") * 100))
+                                        vs_ncm_multi=stats.paired_summary(fa, get("NCM-multi", "final_acc") * 100) if "NCM-multi" in methods else None)
             ar = [r["accept_rate"] for r in sub if r["method"] == m and r["accept_rate"] is not None]
             print("%-20s %7.2f %6.2f %7.2f %+7.2f %7.2f %7.2f %8.0f %6.1f %6s" % (
                 m, mean, sd, summary[ordering][m]["first_task"], summary[ordering][m]["BWT"],
