@@ -55,6 +55,7 @@ def fit_lvq(kind, base, Xtr, ytr, Xva, yva, seed):
 def run_seed(args):
     seed, cap, dataset, n_attempts = args
     D = data.load_split(dataset, dim=64, n_val=10000, seed=seed)
+    K = D["n_classes"]
     Xtr, ytr, Xva, yva, Xte, yte = (D[k] for k in ("Xtr", "ytr", "Xva", "yva", "Xte", "yte"))
     rng = np.random.default_rng(seed); p = rng.permutation(len(ytr))
     Xtr, ytr = Xtr[p], ytr[p]                        # online writers see this order
@@ -72,11 +73,11 @@ def run_seed(args):
             if "alloc" in extra: row["alloc"] = " ".join(map(str, extra["alloc"]))
         rows.append(row); preds[name] = r["pred"].astype(np.int8)
 
-    t = time.time(); sage = M.make_memory("sage", Xtr, ytr, 64, cap, 10, seed=seed)
+    t = time.time(); sage = M.make_memory("sage", Xtr, ytr, 64, cap, K, seed=seed)
     record("SAGE", sage, wall=time.time() - t, dots=len(ytr) * cap // 10)
-    t = time.time(); m = M.make_memory("ncm_multi", Xtr, ytr, 64, cap, 10, seed=seed)
+    t = time.time(); m = M.make_memory("ncm_multi", Xtr, ytr, 64, cap, K, seed=seed)
     record("NCM-multi", m, wall=time.time() - t, dots=len(ytr) * cap // 10)
-    t = time.time(); km = M.make_memory("kmeans", Xtr, ytr, 64, cap, 10, seed=seed)
+    t = time.time(); km = M.make_memory("kmeans", Xtr, ytr, 64, cap, K, seed=seed)
     record("KMeans", km, wall=time.time() - t)
     for kind in ("LVQ1", "GLVQ"):
         m, info = fit_lvq(kind, sage, Xtr, ytr, Xva, yva, seed)
@@ -95,9 +96,9 @@ def run_seed(args):
     evo("SAGE+EDDN-nosel", sage, ops=("attract",), alpha=0.3, select_mode="neutral")
     evo("SAGE+Struct", sage, ops=E.ALL_OPS, alpha=0.3)
     evo("SAGE+Full", sage, ops=E.ALL_OPS, alpha=0.3, n_candidates=4,
-        protect=range(10), delta=0.0)
+        protect=range(K), delta=0.0)
     evo("KMeans+Full", km, ops=E.ALL_OPS, alpha=0.3, n_candidates=4,
-        protect=range(10), delta=0.0)
+        protect=range(K), delta=0.0)
     return rows, preds, yte
 
 

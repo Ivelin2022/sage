@@ -30,7 +30,8 @@ import numpy as np
 from common import *
 from sage_evolution import data, memory as M, evolution as E, metrics, stats
 
-CAP = 100; PER_TASK = 2; N_CLASSES = 10
+CAP = int(os.environ.get("SE_CAP", 100)); PER_TASK = int(os.environ.get("SE_PER_TASK", 2))
+N_CLASSES = int(os.environ.get("SE_N_CLASSES", 10))
 BUF_PER_CLASS = int(os.environ.get("SE_BUF_PER_CLASS", 5))
 DATASET = os.environ.get("SE_DATASET", "mnist")
 SEL = os.environ.get("SE_SEL", "holdout")     # 'holdout': selection on the 10% held-out task slice;

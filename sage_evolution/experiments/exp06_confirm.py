@@ -36,8 +36,8 @@ def run_seed(args):
         if extra: row.update(extra)
         rows.append(row); preds[name] = r["pred"].astype(np.int8)
 
-    sage = M.make_memory("sage", Xtr, ytr, 64, cap, 10, seed=seed)
-    t = time.time(); km = M.make_memory("kmeans", Xtr, ytr, 64, cap, 10, seed=seed); rec("KMeans", km, time.time() - t)
+    sage = M.make_memory("sage", Xtr, ytr, 64, cap, D["n_classes"], seed=seed)
+    t = time.time(); km = M.make_memory("kmeans", Xtr, ytr, 64, cap, D["n_classes"], seed=seed); rec("KMeans", km, time.time() - t)
     rec("SAGE", sage, 0.0)
     for name, base in (("GLVQ-20", sage), ("KMeans+GLVQ-20", km)):
         best = None; t = time.time()

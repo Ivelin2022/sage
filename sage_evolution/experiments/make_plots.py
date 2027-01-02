@@ -18,6 +18,11 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": C["text2"], "axes.labelco
                      "axes.spines.right": False, "figure.dpi": 150})
 
 
+PRETTY = {"mnist": "MNIST", "fashion": "Fashion-MNIST", "cifar10": "CIFAR-10, PCA-64 pixels",
+          "cifar100": "CIFAR-100, PCA-64 pixels", "cifar10_rc": "CIFAR-10, random-conv features",
+          "cifar100_rc": "CIFAR-100, random-conv features"}
+
+
 def color_for(method):
     if "+Evo-random" in method: return C["yellow"]
     if "+Evo" in method: return C["violet"]
@@ -69,7 +74,7 @@ def fig_main(dataset="mnist", tag=""):
         dotplot(ax, d, "test_acc", order, "capacity %d slots (%d/class)" % (cap, cap // 10),
                 "test accuracy % (mean, 95% bootstrap CI over seeds)", ref=ref)
     n = df.seed.nunique()
-    fig.suptitle("%s, offline protocol, %d seeds. Dashed line = per-class k-means." % (dataset.upper(), n),
+    fig.suptitle("%s, offline protocol, %d seeds. Dashed line = per-class k-means." % (PRETTY.get(dataset, dataset.upper()), n),
                  fontsize=10, x=0.02, ha="left", color=C["text"])
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_%s_main%s.png" % (dataset, tag))); plt.close(fig)
     # alpha sweep
@@ -104,7 +109,7 @@ def fig_incremental(dataset="mnist", tag=""):
             ref=d[d.method == "KMeans"].final_acc.mean() * 100)
     dotplot(axes[1], d, "first_task_acc", order, "first-task accuracy after all 5 tasks", "accuracy %")
     fig.suptitle("Class-incremental %s (5 tasks x 2 classes, 100 slots), %d random orderings" %
-                 (dataset.upper(), d.seed.nunique()), fontsize=10, x=0.02, ha="left")
+                 (PRETTY.get(dataset, dataset.upper()), d.seed.nunique()), fontsize=10, x=0.02, ha="left")
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_%s_incremental%s.png" % (dataset, tag))); plt.close(fig)
 
 
@@ -154,8 +159,7 @@ def fig_robustness():
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_robustness.png")); plt.close(fig)
 
 
-def fig_confirm():
-    runs = [("mnist", 100), ("fashion", 100), ("mnist", 20), ("mnist", 500)]
+def fig_confirm(runs=(("mnist", 100), ("fashion", 100), ("mnist", 20), ("mnist", 500)), fname="fig_confirm.png"):
     runs = [(d, c) for d, c in runs if os.path.exists(os.path.join(RESULTS, "exp06_confirm_%s_cap%d_runs.csv" % (d, c)))]
     if not runs: return
     order = ["KMeans", "GLVQ-20", "KMeans+GLVQ-20", "SAGE+Evo-random", "SAGE+Evo", "KMeans+Evo"]
@@ -164,7 +168,7 @@ def fig_confirm():
         df = pd.read_csv(os.path.join(RESULTS, "exp06_confirm_%s_cap%d_runs.csv" % (d, c)))
         ref = df[df.method == "KMeans"].test_acc.mean() * 100
         dotplot(ax, df, "test_acc", order, "%s, %d slots, %d fresh seeds\noriginal SAGE write: %.2f" % (
-            "MNIST" if d == "mnist" else "Fashion-MNIST", c, df.seed.nunique(), df[df.method == "SAGE"].test_acc.mean() * 100),
+            PRETTY.get(d, d), c, df.seed.nunique(), df[df.method == "SAGE"].test_acc.mean() * 100),
                 "test accuracy %", ref=ref)
         lo = df[df.method != "SAGE"].test_acc.min() * 100; hi = df.test_acc.max() * 100
         ax.set_xlim(lo - 0.5, hi + 0.9)
@@ -172,7 +176,7 @@ def fig_confirm():
     fig.suptitle("Confirmation of the ablation-selected configuration on fresh seeds (100+)\n"
                  "dot = mean, bar = 95% bootstrap CI, dashed = per-class k-means; violet = directed evolution, yellow = undirected control",
                  fontsize=8.5, x=0.02, ha="left")
-    fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_confirm.png")); plt.close(fig)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, fname)); plt.close(fig)
 
 
 def fig_pilot():
@@ -202,4 +206,6 @@ def fig_pilot():
 if __name__ == "__main__":
     fig_pilot(); fig_main("mnist"); fig_main("mnist", "_n30"); fig_main("mnist", "_lowcap"); fig_main("fashion")
     fig_incremental("mnist"); fig_incremental("fashion"); fig_curves(); fig_robustness(); fig_confirm()
+    fig_confirm((("cifar10", 100), ("cifar10_rc", 100), ("cifar100", 500), ("cifar100_rc", 500)), "fig_confirm_cifar.png")
+    fig_main("cifar10"); fig_main("cifar10_rc"); fig_incremental("cifar10"); fig_incremental("cifar10_rc")
     print("figures:", sorted(os.listdir(FIG)))

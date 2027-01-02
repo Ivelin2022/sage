@@ -5,7 +5,9 @@ import numpy as np
 from sklearn.metrics import f1_score
 
 
-def evaluate(mem, X, y, n_classes=10):
+def evaluate(mem, X, y, n_classes=None):
+    if n_classes is None:
+        n_classes = getattr(mem, "n_classes", int(y.max()) + 1)
     t0 = time.perf_counter()
     pred = mem.predict(X)
     lat = (time.perf_counter() - t0) / len(y) * 1e6          # microseconds / sample

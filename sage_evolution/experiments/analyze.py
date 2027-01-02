@@ -166,10 +166,18 @@ if __name__ == "__main__":
     table_incremental(os.path.join(RESULTS, "exp04_mnist_incremental_runs.csv"), None, "Class-incremental MNIST")
     table_incremental(os.path.join(RESULTS, "exp04_fashion_incremental_runs.csv"), None, "Class-incremental Fashion-MNIST")
     table_ablation(os.path.join(RESULTS, "exp05_ablations_runs.csv"), "Ablations (MNIST, capacity 100)")
-    for ds, cap in (("mnist", 100), ("fashion", 100), ("mnist", 20), ("mnist", 500)):
+    PRETTY = {"mnist": "MNIST", "fashion": "Fashion-MNIST", "cifar10": "CIFAR-10 (PCA-64 pixels)",
+              "cifar100": "CIFAR-100 (PCA-64 pixels)", "cifar10_rc": "CIFAR-10 (random-conv features)",
+              "cifar100_rc": "CIFAR-100 (random-conv features)"}
+    for ds, cap in (("mnist", 100), ("fashion", 100), ("mnist", 20), ("mnist", 500), ("cifar10", 100),
+                    ("cifar100", 500), ("cifar10_rc", 100), ("cifar100_rc", 500)):
         nm = "exp06_confirm_%s_cap%d" % (ds, cap)
         table_main(os.path.join(RESULTS, nm + "_runs.csv"), os.path.join(RESULTS, nm + "_preds.npz"),
-                   "Confirmation on fresh seeds (%s, capacity %d)" % (ds.upper() if ds == "mnist" else "Fashion-MNIST", cap))
+                   "Confirmation on fresh seeds (%s, capacity %d)" % (PRETTY[ds], cap))
+    for ds in ("cifar10", "cifar10_rc"):
+        table_main(os.path.join(RESULTS, "exp03_%s_main_runs.csv" % ds), os.path.join(RESULTS, "exp03_%s_main_preds_%%d.npz" % ds),
+                   "%s offline" % PRETTY[ds])
+        table_incremental(os.path.join(RESULTS, "exp04_%s_incremental_runs.csv" % ds), None, "Class-incremental %s" % PRETTY[ds])
     table_robustness()
     open(os.path.join(RESULTS, "analysis.md"), "w").write("\n".join(out))
     json.dump(J, open(os.path.join(RESULTS, "analysis.json"), "w"), indent=1, default=lambda o: float(o) if isinstance(o, (np.floating, np.integer)) else str(o))
