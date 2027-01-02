@@ -196,8 +196,7 @@ def fig_opsv2():
         lo = df[df.method != "SAGE"].test_acc.min() * 100; hi = df.test_acc.max() * 100; ax.set_xlim(lo - 0.5, hi + (hi - lo) * 0.35 + 0.5)
         if k % cols: ax.set_yticklabels([])
     for k in range(n, rows * cols): axes[k // cols][k % cols].axis("off")
-    fig.suptitle("Second-generation operators: Evo-v2 = Evo-v1 + adaptive pair step + batch pair step (red); yellow = undirected control; dashed = k-means",
-                 fontsize=8.5, x=0.02, ha="left")
+    fig.suptitle("Second-generation operators (Evo-v2 = Evo-v1 + adaptive and batch pair steps, red)\nyellow = undirected control; dashed line = k-means", fontsize=8.5, x=0.02, ha="left")
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_opsv2.png")); plt.close(fig)
     # budget curves, MNIST 100
     p = os.path.join(RESULTS, "exp10_opsv2_mnist_cap100_curves.csv")
