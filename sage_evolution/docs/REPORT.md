@@ -20,7 +20,12 @@ candidates per attempt and selection on the training data, directed evolution fr
 memory beats per-class k-means by **+0.89 pp (92.99 vs 92.10), 30 of 30 fresh seeds, pooled McNemar
 p < 1e-78**, and beats the best LVQ-family baseline built from the same prototypes by 0.75 pp; from the
 k-means memory it reaches 93.69 (+1.59 pp, 30/0) (Section 9b). The undirected control with identical
-machinery ties k-means, so the error-direction is the active ingredient. CONFIRM_SUMMARY_PENDING
+machinery ties k-means, so the error-direction is the active ingredient. The effect is capacity-dependent, and the confirmation says so: at 2 prototypes per
+class the evolved memory beats GLVQ by 1.9 pp but the undirected control is as good; at 10 per class
+direction matters and the recipe also beats GLVQ on Fashion-MNIST (+0.5 pp, 10/0); at 50 per class
+(500 slots) the same 2000-attempt budget leaves the SAGE-initialised memory 0.3 pp *below* k-means and
+0.4 below GLVQ, and only the k-means-initialised version still wins (+0.35 pp, 10/0). The mechanism is a
+post-processor for capacity-starved prototype memories, not a general improvement.
 
 **What was reproduced.**
 * The repository's class-incremental MNIST benchmark reproduces exactly (SAGE-pc 86.2, per-class k-means
@@ -535,7 +540,72 @@ below a 500-slot LVQ1 memory (82.8, Section 10), so the gain is a better use of 
 substitute for capacity. The validation/test gap on Fashion is +0.5 to +0.7 pp for every method
 including GLVQ, i.e. it is a property of the split, not of the selection.
 
-CONFIRM_MORE_PENDING
+**MNIST, 20 slots (2 per class), 10 fresh seeds**. Source: `results/exp06_confirm_mnist_cap20_*`.
+
+| method | mean | SD | 95% CI | vs k-means (pp) | wins/losses | pooled McNemar p | val % |
+|---|---|---|---|---|---|---|---|
+| SAGE (original write) | 66.48 | 2.03 | [65.32, 67.69] | −18.65 | 0/10 | ≈0 | 65.80 |
+| KMeans (per class) | 85.13 | 0.11 | [85.07, 85.20] | 0 | – | – | 84.37 |
+| GLVQ-20 (from SAGE) | 86.67 | 0.07 | [86.63, 86.71] | +1.54 | 10/0 | 2e-95 | 85.83 |
+| KMeans+GLVQ-20 | 86.66 | 0.07 | [86.62, 86.71] | +1.53 | 10/0 | 1e-94 | 85.83 |
+| SAGE+Evo-random (control) | 88.34 | 0.49 | [88.03, 88.61] | +3.21 | 10/0 | 2e-241 | 87.64 |
+| **SAGE+Evo (directed)** | **88.57** | 0.59 | [88.21, 88.90] | **+3.43** | 10/0 | 2e-247 | 87.88 |
+| **KMeans+Evo (directed)** | **89.35** | 0.36 | [89.13, 89.55] | **+4.22** | 10/0 | ≈0 | 88.90 |
+
+Contrasts: SAGE+Evo − GLVQ-20 = +1.89 (10/0, pooled p = 1e-83); KMeans+Evo − KMeans+GLVQ-20 = +2.69
+(10/0); but SAGE+Evo − SAGE+Evo-random = **+0.22, 6/4 seeds, Wilcoxon p = 0.7** (pooled per-item
+p = 0.02). At two prototypes per class the evolutionary search beats every classical method by a wide
+margin (the limited-memory result of Section 12, now with the full operator set: +3.4 pp over k-means
+instead of +2.1), but the *direction* of the proposals no longer matters: with only 20 slots an
+undirected proposal hits a relevant prototype anyway, and selection among four candidates does the
+work. This is consistent with the attribution: error-direction is a way of finding the responsible
+prototype, which is a search problem whose difficulty grows with capacity. Here the original SAGE write
+itself is catastrophic (66 %: the eviction rule with two slots per class discards most of the class
+structure), so any post-processor looks good; the fair baseline is GLVQ, and the evolved memory beats
+it by 1.9–2.7 pp at equal capacity.
+
+**MNIST, 500 slots (50 per class), 10 fresh seeds**. Source: `results/exp06_confirm_mnist_cap500_*`.
+
+| method | mean | SD | 95% CI | vs k-means (pp) | wins/losses | pooled McNemar p | val % | wall s |
+|---|---|---|---|---|---|---|---|---|
+| SAGE (original write) | 93.19 | 0.27 | [93.04, 93.35] | −1.70 | 0/10 | 3e-124 | 92.64 | 0 |
+| KMeans (per class) | 94.89 | 0.07 | [94.85, 94.93] | 0 | – | – | 94.86 | 1 |
+| GLVQ-20 (from SAGE) | 95.01 | 0.05 | [94.98, 95.04] | +0.12 | 10/0 | 0.034 | 94.98 | 57 |
+| KMeans+GLVQ-20 | 94.98 | 0.09 | [94.93, 95.03] | +0.10 | 8/2 | 0.057 | 95.01 | 58 |
+| SAGE+Evo-random (control) | 94.15 | 0.16 | [94.06, 94.24] | −0.74 | 0/10 | 7e-28 | 93.95 | 703 |
+| SAGE+Evo (directed) | 94.59 | 0.24 | [94.45, 94.73] | **−0.30** | 2/8 | 2e-5 | 94.69 | 680 |
+| **KMeans+Evo (directed)** | **95.24** | 0.20 | [95.12, 95.35] | **+0.35** | 10/0 | 3e-11 | 95.20 | 659 |
+
+Contrasts: SAGE+Evo − SAGE+Evo-random = +0.44 (10/0, pooled p = 1e-10); SAGE+Evo − GLVQ-20 = **−0.42
+(0/10)**; KMeans+Evo − KMeans+GLVQ-20 = +0.25 (8/1, p = 2e-5); KMeans+Evo − SAGE+Evo = +0.64 (10/0).
+
+**At 500 slots the recipe does not beat the baselines from the SAGE memory.** With the same 2000-attempt
+budget, i.e. four attempts per slot instead of twenty, directed evolution closes only 1.4 of SAGE's
+1.7 pp deficit to k-means and ends 0.3 pp below it and 0.4 pp below GLVQ, on 8 of 10 seeds. From the
+k-means memory it is still the best method (+0.35 pp over k-means, +0.25 over GLVQ, 10/0 and 8/1), and
+direction still matters (+0.44 over the control, 10/0), but the margin has shrunk from 1.6 pp at 100
+slots. The search is budget-limited, not broken: the acceptance rate over the run is 0.38 (0.28 from k-means), against
+0.23 (0.15) at 100 slots and 0.10 (0.06) at 20 slots, so the 500-slot memories were still accepting
+improvements at a high rate when stopped. Whether more attempts would overtake GLVQ was not tested; each 500-slot
+evolution already costs 11 minutes of single-core time per model against one minute for GLVQ.
+
+**Summary of the confirmation across capacities** (test accuracy minus per-class k-means, pp; all
+fresh seeds):
+
+| slots per class | SAGE+Evo | SAGE+Evo-random | KMeans+Evo | best GLVQ-20 | direction matters? |
+|---|---|---|---|---|---|
+| 2 (20 slots, MNIST) | +3.43 | +3.21 | +4.22 | +1.54 | no (p = 0.7) |
+| 10 (100 slots, MNIST, 30 seeds) | +0.89 | +0.05 | +1.59 | +0.13 | yes (30/0) |
+| 10 (100 slots, Fashion) | +2.40 | +1.65 | +2.86 | +1.96 | yes (10/0) |
+| 50 (500 slots, MNIST) | −0.30 | −0.74 | +0.35 | +0.12 | yes (10/0) |
+
+The gain of the evolutionary post-processor over the classical baselines decreases monotonically with
+the number of prototypes per class: it is large where the classifier is capacity-starved and each
+prototype's position is decisive, and vanishes where k-means quantisation is already a near-optimal
+placement and a fixed mutation budget is spread over many slots. The error-direction is the active
+ingredient in the middle of that range; at the low end selection alone suffices, at the high end the
+whole procedure is marginal. A claim of the form "directed evolution beats k-means/GLVQ" is therefore
+correct only with the capacity stated.
 
 
 ## 10. Fashion-MNIST (exp03/exp04 with `--dataset fashion`)
@@ -774,8 +844,11 @@ candidates are evaluated per generation on a large selection set.
 * The combined configuration found by ablation, all seven operators with four competing candidates
   selected on the training set, beats per-class k-means by +0.9 pp from the SAGE memory and by +1.55 pp
   from the k-means memory at 100 slots, beats 20-epoch GLVQ, and its undirected control lands exactly on
-  k-means, so the +0.9 pp is attributable to error-directed proposals (Section 9; confirmation on fresh
-  seeds in Section 9b). It costs 30–60× the compute of the online write and 3–5× that of GLVQ, changes
+  k-means, so the +0.9 pp is attributable to error-directed proposals (Section 9; confirmed on 30 fresh
+  seeds in Section 9b, 30/0 against k-means, GLVQ and the control). On Fashion-MNIST the same recipe beats
+  k-means by 2.4 pp and GLVQ by 0.5 pp (10/0); at 20 slots it beats GLVQ by 1.9 pp but the control is as
+  good; at 500 slots it falls 0.3 pp short of k-means from the SAGE memory and wins by 0.35 pp only from
+  the k-means memory (Section 9b). The benefit shrinks monotonically with prototypes per class. It costs 30–60× the compute of the online write and 3–5× that of GLVQ, changes
   nothing at inference time, and keeps the memory bounded.
 * Selection on a validation set is a cheap defence against label noise (Section 11A).
 
@@ -788,8 +861,12 @@ error, is the choice that turned out to matter most, and it is ordinary λ > 1 s
 **A defensible contribution statement.** Not a new learning paradigm and not a new algorithm. The
 defensible claims are: (i) a controlled study showing that, for a bounded cosine prototype memory on
 frozen features, error-attributed (1+λ) prototype evolution with training-set selection beats per-class
-k-means and GLVQ by about one point at 10 prototypes per class and by two points at 2 per class, with the
-gain attributable to error attribution by an undirected control at equal compute; (ii) a negative
+k-means and GLVQ by about one point at 10 prototypes per class on MNIST (0.5 point over GLVQ on
+Fashion-MNIST) and by two points at 2 per class, on every fresh seed, but not at 50 per class within the
+same budget (there only the k-means-initialised version wins, by 0.25–0.35 pp); at 10 per class the gain is
+attributable to error attribution, because an undirected control at equal compute gives nothing on MNIST
+and 0.75 pp less on Fashion-MNIST, while at 2 per class the undirected control is as good, so there the
+gain comes from λ > 1 selection over LVQ-type moves rather than from the direction; (ii) a negative
 result with a mechanism: validation-gated acceptance over-fits the validation set, and in
 class-incremental learning any error-driven prototype rule that sees only the current task trades old
 classes for new ones, slot-level protection notwithstanding; (iii) a correction to SAGE's own
