@@ -3,3 +3,39 @@
   seed 101 done (611s): KMeans 0.9194 | SAGE 0.8744 | GLVQ-20 0.9212 | KMeans+GLVQ-20 0.9212 | SAGE+Evo 0.9311 | SAGE+Evo-random 0.9215 | KMeans+Evo 0.9378
   seed 102 done (617s): KMeans 0.9238 | SAGE 0.8604 | GLVQ-20 0.9217 | KMeans+GLVQ-20 0.9232 | SAGE+Evo 0.9303 | SAGE+Evo-random 0.9238 | KMeans+Evo 0.9372
   seed 103 done (617s): KMeans 0.9188 | SAGE 0.8674 | GLVQ-20 0.9212 | KMeans+GLVQ-20 0.9243 | SAGE+Evo 0.9335 | SAGE+Evo-random 0.9167 | KMeans+Evo 0.9376
+  seed 104 done (1270s): KMeans 0.9214 | SAGE 0.8705 | GLVQ-20 0.9213 | KMeans+GLVQ-20 0.9203 | SAGE+Evo 0.9335 | SAGE+Evo-random 0.9229 | KMeans+Evo 0.9360
+  seed 105 done (1287s): KMeans 0.9228 | SAGE 0.8672 | GLVQ-20 0.9214 | KMeans+GLVQ-20 0.9238 | SAGE+Evo 0.9275 | SAGE+Evo-random 0.9218 | KMeans+Evo 0.9381
+  seed 106 done (1288s): KMeans 0.9199 | SAGE 0.8677 | GLVQ-20 0.9229 | KMeans+GLVQ-20 0.9221 | SAGE+Evo 0.9249 | SAGE+Evo-random 0.9227 | KMeans+Evo 0.9377
+  seed 107 done (1288s): KMeans 0.9203 | SAGE 0.8648 | GLVQ-20 0.9228 | KMeans+GLVQ-20 0.9243 | SAGE+Evo 0.9278 | SAGE+Evo-random 0.9246 | KMeans+Evo 0.9396
+  seed 108 done (1838s): KMeans 0.9205 | SAGE 0.8709 | GLVQ-20 0.9205 | KMeans+GLVQ-20 0.9229 | SAGE+Evo 0.9301 | SAGE+Evo-random 0.9236 | KMeans+Evo 0.9378
+  seed 109 done (1846s): KMeans 0.9230 | SAGE 0.8704 | GLVQ-20 0.9207 | KMeans+GLVQ-20 0.9228 | SAGE+Evo 0.9329 | SAGE+Evo-random 0.9180 | KMeans+Evo 0.9386
+  seed 110 done (1853s): KMeans 0.9205 | SAGE 0.8664 | GLVQ-20 0.9221 | KMeans+GLVQ-20 0.9244 | SAGE+Evo 0.9288 | SAGE+Evo-random 0.9211 | KMeans+Evo 0.9357
+  seed 111 done (1853s): KMeans 0.9222 | SAGE 0.8617 | GLVQ-20 0.9200 | KMeans+GLVQ-20 0.9216 | SAGE+Evo 0.9287 | SAGE+Evo-random 0.9180 | KMeans+Evo 0.9349
+  seed 112 done (2402s): KMeans 0.9200 | SAGE 0.8661 | GLVQ-20 0.9231 | KMeans+GLVQ-20 0.9225 | SAGE+Evo 0.9293 | SAGE+Evo-random 0.9188 | KMeans+Evo 0.9373
+  seed 113 done (2413s): KMeans 0.9205 | SAGE 0.8645 | GLVQ-20 0.9220 | KMeans+GLVQ-20 0.9226 | SAGE+Evo 0.9297 | SAGE+Evo-random 0.9203 | KMeans+Evo 0.9398
+  seed 114 done (2413s): KMeans 0.9198 | SAGE 0.8670 | GLVQ-20 0.9227 | KMeans+GLVQ-20 0.9213 | SAGE+Evo 0.9305 | SAGE+Evo-random 0.9225 | KMeans+Evo 0.9339
+  seed 115 done (2413s): KMeans 0.9217 | SAGE 0.8663 | GLVQ-20 0.9208 | KMeans+GLVQ-20 0.9229 | SAGE+Evo 0.9303 | SAGE+Evo-random 0.9200 | KMeans+Evo 0.9366
+  seed 116 done (3012s): KMeans 0.9241 | SAGE 0.8712 | GLVQ-20 0.9218 | KMeans+GLVQ-20 0.9239 | SAGE+Evo 0.9276 | SAGE+Evo-random 0.9208 | KMeans+Evo 0.9381
+  seed 117 done (3012s): KMeans 0.9175 | SAGE 0.8638 | GLVQ-20 0.9212 | KMeans+GLVQ-20 0.9246 | SAGE+Evo 0.9305 | SAGE+Evo-random 0.9201 | KMeans+Evo 0.9344
+  seed 118 done (3012s): KMeans 0.9204 | SAGE 0.8701 | GLVQ-20 0.9205 | KMeans+GLVQ-20 0.9203 | SAGE+Evo 0.9319 | SAGE+Evo-random 0.9187 | KMeans+Evo 0.9329
+  seed 119 done (3012s): KMeans 0.9234 | SAGE 0.8722 | GLVQ-20 0.9230 | KMeans+GLVQ-20 0.9244 | SAGE+Evo 0.9268 | SAGE+Evo-random 0.9245 | KMeans+Evo 0.9374
+  seed 120 done (3593s): KMeans 0.9209 | SAGE 0.8668 | GLVQ-20 0.9230 | KMeans+GLVQ-20 0.9226 | SAGE+Evo 0.9283 | SAGE+Evo-random 0.9231 | KMeans+Evo 0.9364
+  seed 121 done (3623s): KMeans 0.9236 | SAGE 0.8738 | GLVQ-20 0.9211 | KMeans+GLVQ-20 0.9224 | SAGE+Evo 0.9319 | SAGE+Evo-random 0.9253 | KMeans+Evo 0.9389
+  seed 122 done (3623s): KMeans 0.9214 | SAGE 0.8741 | GLVQ-20 0.9202 | KMeans+GLVQ-20 0.9225 | SAGE+Evo 0.9331 | SAGE+Evo-random 0.9219 | KMeans+Evo 0.9406
+  seed 123 done (3623s): KMeans 0.9198 | SAGE 0.8618 | GLVQ-20 0.9224 | KMeans+GLVQ-20 0.9223 | SAGE+Evo 0.9336 | SAGE+Evo-random 0.9196 | KMeans+Evo 0.9328
+  seed 124 done (4149s): KMeans 0.9187 | SAGE 0.8725 | GLVQ-20 0.9220 | KMeans+GLVQ-20 0.9210 | SAGE+Evo 0.9276 | SAGE+Evo-random 0.9229 | KMeans+Evo 0.9357
+  seed 125 done (4175s): KMeans 0.9201 | SAGE 0.8726 | GLVQ-20 0.9221 | KMeans+GLVQ-20 0.9215 | SAGE+Evo 0.9289 | SAGE+Evo-random 0.9256 | KMeans+Evo 0.9350
+  seed 126 done (4176s): KMeans 0.9236 | SAGE 0.8721 | GLVQ-20 0.9219 | KMeans+GLVQ-20 0.9214 | SAGE+Evo 0.9318 | SAGE+Evo-random 0.9234 | KMeans+Evo 0.9354
+  seed 127 done (4187s): KMeans 0.9191 | SAGE 0.8672 | GLVQ-20 0.9214 | KMeans+GLVQ-20 0.9216 | SAGE+Evo 0.9280 | SAGE+Evo-random 0.9204 | KMeans+Evo 0.9353
+  seed 128 done (4648s): KMeans 0.9196 | SAGE 0.8734 | GLVQ-20 0.9224 | KMeans+GLVQ-20 0.9209 | SAGE+Evo 0.9278 | SAGE+Evo-random 0.9206 | KMeans+Evo 0.9375
+  seed 129 done (4679s): KMeans 0.9216 | SAGE 0.8640 | GLVQ-20 0.9223 | KMeans+GLVQ-20 0.9198 | SAGE+Evo 0.9307 | SAGE+Evo-random 0.9237 | KMeans+Evo 0.9396
+
+method             test%     sd          95% CI   vsKM pp   p(wilc)   W/L/T    val%   wall
+KMeans             92.10   0.17 [ 92.04,  92.16]     +0.00         1  0/ 0/30   91.78      0   McNemar pooled b=0 c=0 p=1
+SAGE               86.85   0.41 [ 86.71,  86.99]     -5.25  1.73e-06  0/30/ 0   86.03      0   McNemar pooled b=6355 c=22116 p=0
+GLVQ-20            92.18   0.09 [ 92.14,  92.21]     +0.07    0.0432 18/11/ 1   91.99     51   McNemar pooled b=7054 c=6830 p=0.058
+KMeans+GLVQ-20     92.24   0.13 [ 92.19,  92.28]     +0.13   0.00171 20/10/ 0   92.04     52   McNemar pooled b=6179 c=5778 p=0.00025
+SAGE+Evo           92.99   0.22 [ 92.91,  93.07]     +0.89  1.73e-06 30/ 0/ 0   92.81    165   McNemar pooled b=11345 c=8682 p=3.7e-79
+SAGE+Evo-random    92.15   0.24 [ 92.07,  92.23]     +0.05     0.243 17/12/ 1   91.71    164   McNemar pooled b=9305 c=9158 p=0.28
+KMeans+Evo         93.69   0.20 [ 93.62,  93.76]     +1.59  1.73e-06 30/ 0/ 0   93.50    155   McNemar pooled b=9939 c=5165 p=0
+total 4679s

@@ -6,7 +6,65 @@ repository (commit `0ac93fb6`) was not modified.*
 
 ## 0. Summary of findings
 
-RESULTS_SUMMARY_PENDING
+**Verdict in one paragraph.** The proposed mechanism (EDDN: move the prototype that caused a training
+error a fraction α towards the error sample, keep the change if a held-out accuracy does not fall) is
+real but not new, and as specified it does not beat the strongest simple baseline. Every component has a
+published precedent (the move is LVQ1's step, the accept/reject loop is a (1+1) evolution strategy over
+prototypes, error-driven insertion is GNG/ARTMAP, validation-gated structural edits are evolutionary NAS;
+Section 2). On MNIST at the repository's benchmark capacity it lifts SAGE from 86.7 % to 90.8 % but
+stays 1.3 pp below per-class k-means and LVQ/GLVQ, which cost a tenth of the compute (Section 7). The
+failure has a diagnosable cause: a single LVQ-like move chosen greedily on a 10k validation set has too
+little proposal diversity and over-fits the selection set by 2–4 pp (Sections 7, 9). Fixing those two
+things, not the biology, turns the idea into something that works: with seven operators, four competing
+candidates per attempt and selection on the training data, directed evolution from the original SAGE
+memory beats per-class k-means by **+0.89 pp (92.99 vs 92.10), 30 of 30 fresh seeds, pooled McNemar
+p < 1e-78**, and beats the best LVQ-family baseline built from the same prototypes by 0.75 pp; from the
+k-means memory it reaches 93.69 (+1.59 pp, 30/0) (Section 9b). The undirected control with identical
+machinery ties k-means, so the error-direction is the active ingredient. CONFIRM_SUMMARY_PENDING
+
+**What was reproduced.**
+* The repository's class-incremental MNIST benchmark reproduces exactly (SAGE-pc 86.2, per-class k-means
+  90.8, SGD-MLP 19.7, Replay 82.9, NCM 79.7) from the repository's own script with a local data loader
+  (Section 5).
+* The three Digits pilots reproduce in pattern but their effects are at the noise floor: replacement
+  mutations give nothing; partial mutations give +0.2 pp over k-means (30 seeds, CI [0.01, 0.40],
+  Wilcoxon p = 0.08); with a proper validation split directed beats random by +0.6 pp (p = 0.001) but
+  neither beats k-means significantly (Section 6). None of the three pilot numbers should be cited as
+  evidence for the mechanism.
+
+**What was found (MNIST unless stated; 10–30 seeds; test set never used for selection).**
+* Offline, 100 slots: SAGE 86.7 < SAGE+EDDN (best α = 0.2) 90.9 < NCM-multi 91.6 < LVQ1 91.9 =
+  KMeans 92.1 = GLVQ 92.1. α in {0.05 … 0.5} changes the result by < 0.4 pp; 0.2–0.3 is best.
+  Rollback vs accept-all: no difference. 200 and 500 slots: same ordering, gap to k-means 1 pp.
+* Limited memory (20 slots): the order flips. SAGE+EDDN 87.1 > GLVQ 86.7 > LVQ1 85.5 > KMeans 85.0,
+  because discriminative placement beats quantisation when each class has two prototypes (Section 12).
+* Class-incremental: nothing evolutionary helps. KMeans 91.4, LVQ1 91.2, SAGE+EDDN 88.1 ≈ SAGE+Rand
+  87.8, SAGE 86.3; structural operators without protection collapse to 63 % (first task 32 %); freezing
+  old classes stops forgetting and removes the gain (Section 8). Fashion-MNIST incremental: same, and
+  attract-only lowers the first task from 67 to 58 % through interference (Section 10).
+* Fashion-MNIST offline: LVQ1/GLVQ 81.0 > KMeans+Full 80.2 > SAGE+EDDN 79.7 > KMeans 79.2 at 100 slots;
+  at 500 slots LVQ1 (82.8) leads every evolved variant (79.6–80.4) by 2–3 pp (Section 10).
+* Robustness: label-noise tolerance of the evolved memories equals k-means's and is below LVQ/GLVQ's;
+  under feature noise the evolved memories are the *least* robust of all methods; under covariate shift
+  NCM-multi retains best and SAGE+Full adapts best (Section 11).
+* Cost: memory and inference latency are identical to SAGE's at equal capacity; training compute is
+  20–75× k-means and 2.5–10× LVQ with a rate search (Section 13).
+
+**Ablations (Section 9) isolate the mechanism.** Training-set selection +0.9 pp and no val/test gap;
+candidates 1 → 4 → 8: +0.9 / +1.25 pp; attract+repel (the LVQ2.1 pair) +0.9 pp over attract alone;
+structural operators alone −1.8 pp, in the mix useful through diversity; redistribution of slots
+between classes +0.1 pp (n.s.); GLVQ's smooth cost as fitness −0.8 pp; rollback 0; lifetime vs batch
+utility 0.
+
+**Claims that the evidence supports**, and only these: (i) a directed (1+λ) prototype evolution with
+LVQ-type and structural operators, several candidates and training-set selection is a gradient-free
+post-processor that improves both SAGE's online memory and per-class k-means on MNIST by about 1–1.6 pp
+at 100 slots with no change to memory or inference; (ii) the improvement is caused by targeting the
+error-responsible prototype pair, because the undirected control gives nothing; (iii) the original
+proposal (single attract move, validation-set selection) is inferior to LVQ/GLVQ at every capacity
+above 20 slots and does not address catastrophic forgetting. **Claims that it does not support:**
+novelty of directed mutation, knowledge preservation in class-incremental learning, robustness, or any
+result on natural images (CIFAR could not be downloaded in this environment; Section 15).
 
 ## 1. Objective and scope
 
@@ -406,7 +464,78 @@ Section 9b confirms it on fresh seeds.
 
 ### 9b. Confirmation on fresh seeds (exp06)
 
-CONFIRM_PENDING
+The configuration selected in Section 9 (all seven operators, four candidates per attempt, selection on
+the full training set, 2000 attempts, α = 0.3) was fixed *before* this experiment and re-run on 30 seeds
+(100–129) that share nothing with the development seeds 0–29, against the strongest classical baselines.
+GLVQ-20 is 20 epochs of GLVQ with the learning rate chosen on the validation split; "+Evo-random" is the
+same evolution with undirected proposals. Source: `results/exp06_confirm_mnist_cap100_*`,
+`logs/exp06_confirm_mnist_cap100.log`.
+
+**MNIST, 100 slots, 30 fresh seeds (test accuracy %)**
+
+| method | mean | SD | 95% CI | vs k-means (pp) | Wilcoxon p | wins/losses | pooled McNemar (b / c, p) | val % | wall s |
+|---|---|---|---|---|---|---|---|---|---|
+| SAGE (original write) | 86.85 | 0.41 | [86.71, 86.99] | −5.25 | 1.7e-6 | 0/30 | 6355 / 22116, ≈0 | 86.03 | 0 |
+| KMeans (per class) | 92.10 | 0.17 | [92.04, 92.16] | 0 | – | – | – | 91.78 | 0 |
+| GLVQ-20 (from SAGE) | 92.18 | 0.09 | [92.14, 92.21] | +0.07 | 0.043 | 18/11 | 7054 / 6830, 0.058 | 91.99 | 51 |
+| KMeans+GLVQ-20 | 92.24 | 0.13 | [92.19, 92.28] | +0.13 | 0.0017 | 20/10 | 6179 / 5778, 2.5e-4 | 92.04 | 52 |
+| SAGE+Evo-random (control) | 92.15 | 0.24 | [92.07, 92.23] | +0.05 | 0.24 | 17/12 | 9305 / 9158, 0.28 | 91.71 | 164 |
+| **SAGE+Evo (directed)** | **92.99** | 0.22 | [92.91, 93.07] | **+0.89** | 1.7e-6 | **30/0** | 11345 / 8682, 3.7e-79 | 92.81 | 165 |
+| **KMeans+Evo (directed)** | **93.69** | 0.20 | [93.62, 93.76] | **+1.59** | 1.7e-6 | **30/0** | 9939 / 5165, ≈0 | 93.50 | 155 |
+
+The development-seed estimates (93.03 / 92.13 / 93.68 in Section 9) are reproduced to within 0.05 pp,
+so the ablation selection did not overfit to its seeds. Three things are now established for MNIST at
+the original benchmark capacity:
+
+1. Directed evolution from the original SAGE memory beats per-class k-means on every one of 30 fresh
+   seeds (+0.89 pp; the per-item pooled McNemar test has p < 1e-78). It also beats the best LVQ-family
+   baseline we could build with the same prototypes (KMeans+GLVQ-20, 92.24) by 0.75 pp.
+2. The *direction* is the cause, not the evolutionary machinery: the undirected control with identical
+   operators, candidates, budget and selection set is statistically indistinguishable from k-means
+   (+0.05 pp, p = 0.24; pooled McNemar p = 0.28).
+3. The gain is additive with a good initialisation: from the k-means memory the same procedure reaches
+   93.69, 1.59 pp over k-means, again 30/0. The val/test gap is 0.2 pp in both directed rows, i.e. the
+   training-set selection removed the winner's curse seen in Section 7.
+
+The price is compute: ≈160 s of single-core wall per model versus 0.3 s for k-means and ≈50 s for
+20 epochs of GLVQ with three learning rates, at identical memory (100 × 64 floats + labels/counters) and
+identical inference cost. In Section 7 the proposal as specified (attract-only, α = 0.3, one candidate,
+validation-set selection) gave 90.8 at the same capacity: the whole difference between "fails to reach
+k-means" and "beats it 30/0" is selection set × candidate count × operator mix, none of which is in the
+original proposal.
+
+**Fashion-MNIST, 100 slots, 10 fresh seeds (test accuracy %)**. Source: `results/exp06_confirm_fashion_cap100_*`.
+
+| method | mean | SD | 95% CI | vs k-means (pp) | wins/losses | pooled McNemar p | val % |
+|---|---|---|---|---|---|---|---|
+| SAGE (original write) | 73.58 | 0.75 | [73.16, 74.02] | −5.71 | 0/10 | ≈0 | 74.20 |
+| KMeans (per class) | 79.30 | 0.32 | [79.10, 79.48] | 0 | – | – | 80.01 |
+| GLVQ-20 (from SAGE) | 81.15 | 0.15 | [81.06, 81.23] | +1.85 | 10/0 | 1e-64 | 81.77 |
+| KMeans+GLVQ-20 | 81.25 | 0.15 | [81.16, 81.34] | +1.96 | 10/0 | 1e-75 | 81.94 |
+| SAGE+Evo-random (control) | 80.95 | 0.30 | [80.76, 81.12] | +1.65 | 10/0 | 1e-48 | 81.69 |
+| **SAGE+Evo (directed)** | **81.69** | 0.23 | [81.55, 81.82] | **+2.40** | **10/0** | 1e-99 | 82.23 |
+| **KMeans+Evo (directed)** | **82.15** | 0.22 | [82.01, 82.28] | **+2.86** | **10/0** | 1e-160 | 82.86 |
+
+Paired contrasts that matter (Wilcoxon over seeds; pooled per-item McNemar):
+
+| contrast | MNIST (30 seeds) | Fashion-MNIST (10 seeds) |
+|---|---|---|
+| SAGE+Evo − SAGE+Evo-random | +0.84, 30/0, p = 4e-70 | +0.75, 10/0, p = 2e-13 |
+| SAGE+Evo − GLVQ-20 | +0.81, 30/0, p = 1e-67 | +0.54, 10/0, p = 9e-8 |
+| SAGE+Evo − KMeans+GLVQ-20 | +0.75, 30/0, p = 1e-58 | +0.44, 10/0, p = 1e-5 |
+| KMeans+Evo − KMeans+GLVQ-20 | +1.46, 30/0, p < 1e-250 | +0.90, 10/0, p = 3e-19 |
+| KMeans+Evo − SAGE+Evo | +0.70, 29/1, p = 9e-55 | +0.46, 10/0, p = 8e-6 |
+
+Fashion-MNIST differs from MNIST in one respect: here *undirected* evolution already beats k-means by
+1.65 pp, i.e. on this dataset, where k-means quantisation is a poor classifier (Section 10), any
+accepted move of an LVQ-type step helps. The directed version still adds 0.75 pp on top, on every seed,
+and is the only prototype method in this study that beats 20 epochs of GLVQ on Fashion-MNIST at 100
+slots (by 0.4–0.5 pp; GLVQ in turn beats LVQ1, 80.9, Section 10). A 100-slot evolved memory is still
+below a 500-slot LVQ1 memory (82.8, Section 10), so the gain is a better use of a fixed budget, not a
+substitute for capacity. The validation/test gap on Fashion is +0.5 to +0.7 pp for every method
+including GLVQ, i.e. it is a property of the split, not of the selection.
+
+CONFIRM_MORE_PENDING
 
 
 ## 10. Fashion-MNIST (exp03/exp04 with `--dataset fashion`)

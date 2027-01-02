@@ -1,0 +1,1 @@
+=== exp06_confirm_mnist_cap20 === {'time': '2027-01-02 01:34:35 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '0b6d3711607513092a04fc4a06db861e58126be1', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'seed_start': 100, 'cap': 20, 'dataset': 'mnist', 'workers': 4}

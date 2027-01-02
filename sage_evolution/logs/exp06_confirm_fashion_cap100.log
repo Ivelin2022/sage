@@ -1,0 +1,21 @@
+=== exp06_confirm_fashion_cap100 === {'time': '2027-01-02 01:06:41 UTC', 'python': '3.13.18', 'numpy': '2.5.3', 'sklearn': '1.10.0', 'scipy': '1.18.1', 'sage_repo_commit': '0b6d3711607513092a04fc4a06db861e58126be1', 'machine': 'x86_64', 'cpu_count': 4} {'seeds': 10, 'seed_start': 100, 'cap': 100, 'dataset': 'fashion', 'workers': 4}
+  seed 100 done (573s): KMeans 0.7873 | SAGE 0.7375 | GLVQ-20 0.8099 | KMeans+GLVQ-20 0.8110 | SAGE+Evo 0.8126 | SAGE+Evo-random 0.8062 | KMeans+Evo 0.8167
+  seed 101 done (573s): KMeans 0.7939 | SAGE 0.7462 | GLVQ-20 0.8112 | KMeans+GLVQ-20 0.8143 | SAGE+Evo 0.8166 | SAGE+Evo-random 0.8093 | KMeans+Evo 0.8223
+  seed 102 done (573s): KMeans 0.7909 | SAGE 0.7450 | GLVQ-20 0.8098 | KMeans+GLVQ-20 0.8141 | SAGE+Evo 0.8166 | SAGE+Evo-random 0.8124 | KMeans+Evo 0.8206
+  seed 103 done (573s): KMeans 0.7964 | SAGE 0.7301 | GLVQ-20 0.8117 | KMeans+GLVQ-20 0.8138 | SAGE+Evo 0.8175 | SAGE+Evo-random 0.8091 | KMeans+Evo 0.8206
+  seed 104 done (1121s): KMeans 0.7945 | SAGE 0.7282 | GLVQ-20 0.8123 | KMeans+GLVQ-20 0.8108 | SAGE+Evo 0.8184 | SAGE+Evo-random 0.8094 | KMeans+Evo 0.8209
+  seed 105 done (1121s): KMeans 0.7929 | SAGE 0.7301 | GLVQ-20 0.8128 | KMeans+GLVQ-20 0.8141 | SAGE+Evo 0.8193 | SAGE+Evo-random 0.8071 | KMeans+Evo 0.8207
+  seed 106 done (1121s): KMeans 0.7890 | SAGE 0.7340 | GLVQ-20 0.8094 | KMeans+GLVQ-20 0.8130 | SAGE+Evo 0.8146 | SAGE+Evo-random 0.8110 | KMeans+Evo 0.8214
+  seed 107 done (1139s): KMeans 0.7947 | SAGE 0.7260 | GLVQ-20 0.8130 | KMeans+GLVQ-20 0.8110 | SAGE+Evo 0.8205 | SAGE+Evo-random 0.8131 | KMeans+Evo 0.8238
+  seed 108 done (1673s): KMeans 0.7976 | SAGE 0.7362 | GLVQ-20 0.8110 | KMeans+GLVQ-20 0.8119 | SAGE+Evo 0.8159 | SAGE+Evo-random 0.8041 | KMeans+Evo 0.8239
+  seed 109 done (1673s): KMeans 0.7923 | SAGE 0.7449 | GLVQ-20 0.8137 | KMeans+GLVQ-20 0.8110 | SAGE+Evo 0.8172 | SAGE+Evo-random 0.8128 | KMeans+Evo 0.8243
+
+method             test%     sd          95% CI   vsKM pp   p(wilc)   W/L/T    val%   wall
+KMeans             79.30   0.32 [ 79.10,  79.48]     +0.00         1  0/ 0/10   80.01      0   McNemar pooled b=0 c=0 p=1
+SAGE               73.58   0.75 [ 73.16,  74.02]     -5.71   0.00195  0/10/ 0   74.20      0   McNemar pooled b=6365 c=12078 p=0
+GLVQ-20            81.15   0.15 [ 81.06,  81.23]     +1.85   0.00195 10/ 0/ 0   81.77     46   McNemar pooled b=6897 c=5044 p=1.1e-64
+KMeans+GLVQ-20     81.25   0.15 [ 81.16,  81.34]     +1.96   0.00195 10/ 0/ 0   81.94     48   McNemar pooled b=6641 c=4686 p=1.2e-75
+SAGE+Evo           81.69   0.23 [ 81.55,  81.82]     +2.40   0.00195 10/ 0/ 0   82.23    154   McNemar pooled b=7629 c=5232 p=1.2e-99
+SAGE+Evo-random    80.95   0.30 [ 80.76,  81.12]     +1.65   0.00195 10/ 0/ 0   81.69    161   McNemar pooled b=7178 c=5528 p=1.4e-48
+KMeans+Evo         82.15   0.22 [ 82.01,  82.28]     +2.86   0.00195 10/ 0/ 0   82.86    150   McNemar pooled b=7079 c=4222 p=1.1e-160
+total 1673s

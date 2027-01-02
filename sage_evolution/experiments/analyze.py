@@ -166,6 +166,10 @@ if __name__ == "__main__":
     table_incremental(os.path.join(RESULTS, "exp04_mnist_incremental_runs.csv"), None, "Class-incremental MNIST")
     table_incremental(os.path.join(RESULTS, "exp04_fashion_incremental_runs.csv"), None, "Class-incremental Fashion-MNIST")
     table_ablation(os.path.join(RESULTS, "exp05_ablations_runs.csv"), "Ablations (MNIST, capacity 100)")
+    for ds, cap in (("mnist", 100), ("fashion", 100), ("mnist", 20), ("mnist", 500)):
+        nm = "exp06_confirm_%s_cap%d" % (ds, cap)
+        table_main(os.path.join(RESULTS, nm + "_runs.csv"), os.path.join(RESULTS, nm + "_preds.npz"),
+                   "Confirmation on fresh seeds (%s, capacity %d)" % (ds.upper() if ds == "mnist" else "Fashion-MNIST", cap))
     table_robustness()
     open(os.path.join(RESULTS, "analysis.md"), "w").write("\n".join(out))
     json.dump(J, open(os.path.join(RESULTS, "analysis.json"), "w"), indent=1, default=lambda o: float(o) if isinstance(o, (np.floating, np.integer)) else str(o))

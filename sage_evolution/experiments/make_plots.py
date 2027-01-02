@@ -19,6 +19,8 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": C["text2"], "axes.labelco
 
 
 def color_for(method):
+    if "+Evo-random" in method: return C["yellow"]
+    if "+Evo" in method: return C["violet"]
     if method.startswith("SAGE+Full") or "all 7" in method: return C["violet"]
     if method.startswith("SAGE+Struct"): return C["aqua"]
     if method.startswith("SAGE+EDDN") or "EDDN" in method: return C["orange"]
@@ -152,6 +154,28 @@ def fig_robustness():
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_robustness.png")); plt.close(fig)
 
 
+def fig_confirm():
+    runs = [("mnist", 100), ("fashion", 100), ("mnist", 20), ("mnist", 500)]
+    runs = [(d, c) for d, c in runs if os.path.exists(os.path.join(RESULTS, "exp06_confirm_%s_cap%d_runs.csv" % (d, c)))]
+    if not runs: return
+    order = ["KMeans", "GLVQ-20", "KMeans+GLVQ-20", "SAGE+Evo-random", "SAGE+Evo", "KMeans+Evo"]
+    fig, axes = plt.subplots(1, len(runs), figsize=(3.4 * len(runs) + 0.5, 3.0), squeeze=False)
+    for ax, (d, c) in zip(axes[0], runs):
+        df = pd.read_csv(os.path.join(RESULTS, "exp06_confirm_%s_cap%d_runs.csv" % (d, c)))
+        ref = df[df.method == "KMeans"].test_acc.mean() * 100
+        dotplot(ax, df, "test_acc", order, "%s, %d slots, %d fresh seeds" % ("MNIST" if d == "mnist" else "Fashion-MNIST", c, df.seed.nunique()),
+                "test accuracy %", ref=ref)
+        lo = df[df.method != "SAGE"].test_acc.min() * 100; hi = df.test_acc.max() * 100
+        ax.set_xlim(lo - 0.6, hi + 1.4)
+        ax.text(0.02, 0.02, "original SAGE write: %.2f" % (df[df.method == "SAGE"].test_acc.mean() * 100),
+                transform=ax.transAxes, fontsize=7.5, color=C["text2"])
+    for ax in axes[0][1:]: ax.set_yticklabels([])
+    fig.suptitle("Confirmation of the ablation-selected configuration on fresh seeds (100+)\n"
+                 "dot = mean, bar = 95% bootstrap CI, dashed = per-class k-means; violet = directed evolution, yellow = undirected control",
+                 fontsize=8.5, x=0.02, ha="left")
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_confirm.png")); plt.close(fig)
+
+
 def fig_pilot():
     p = os.path.join(RESULTS, "exp02_pilot_digits_runs.csv")
     if not os.path.exists(p): return
@@ -178,5 +202,5 @@ def fig_pilot():
 
 if __name__ == "__main__":
     fig_pilot(); fig_main("mnist"); fig_main("mnist", "_n30"); fig_main("mnist", "_lowcap"); fig_main("fashion")
-    fig_incremental("mnist"); fig_incremental("fashion"); fig_curves(); fig_robustness()
+    fig_incremental("mnist"); fig_incremental("fashion"); fig_curves(); fig_robustness(); fig_confirm()
     print("figures:", sorted(os.listdir(FIG)))
